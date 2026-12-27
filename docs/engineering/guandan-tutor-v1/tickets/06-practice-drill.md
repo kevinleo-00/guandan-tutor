@@ -15,6 +15,7 @@
 
 - [ ] `generateQuestion(rng)` per DESIGN.md. Over many seeded runs, both answers are common (each at least 30%), and bombs, wild cards, different-type and different-length cases all appear. Every generated `onTable` and `play` is a valid `classify` reading of its cards. `answer` and `reason` always come from `compare`.
 - [ ] Page: level badge ("Level: 7" / "本局级牌：7"), two labelled `<CardRow>`s with `level`, Yes/No buttons, then feedback with combo names (`comboName`), a localized `BeatReason` sentence, and "Next question" / "下一题". Score shown as "3 / 5".
+- [ ] Feedback shows Dandan `cheer` or `oops` with encouraging copy; a streak of 5 correct answers in a row shows a small celebration (no animation under reduced motion).
 - [ ] A short intro line links to the combinations and bombs lessons.
 - [ ] Keyboard accessible; feedback announced with `aria-live`.
 - [ ] Every `BeatReason` has a bilingual sentence in `src/features/practice/strings.ts`.

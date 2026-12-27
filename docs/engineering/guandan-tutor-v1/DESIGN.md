@@ -10,7 +10,32 @@ Status: waiting for owner approval. No production code until this exact file is 
 - Full Simplified Chinese and English support: a language switch on every page, every UI string and every piece of content translated, the choice remembered, `<html lang>` kept in sync.
 - Keep it simple: static site, no backend, few dependencies, one obvious way to do each thing.
 - Correctness: lessons and drill must agree with RULES.md. This is enforced by tests, not by review alone.
-- Non-functional: works on a 360px phone and on desktop; keyboard accessible; the whole app loads in one small bundle (target under 200 KB gzipped JS); latest two versions of evergreen browsers.
+- Cute, friendly look (owner request): see "Visual style" below.
+- Phone first: loads fast on a mid-range phone over 4G and is comfortable to use one-handed. See "Phone loading budget" below.
+- Non-functional: works on a 360px phone and on desktop; keyboard accessible; latest two versions of evergreen browsers (iOS Safari and Android Chrome included).
+
+### Visual style (cute)
+
+The app should feel warm, playful and unintimidating, like a friendly tutor rather than a rules manual.
+
+- **Mascot: 蛋蛋 / Dandan**, a small round egg character (a nod to 掼蛋, "throwing eggs"). It is drawn as an original inline SVG with 4 expressions: `happy`, `thinking`, `cheer` (correct answer, lesson complete) and `oops` (wrong answer, not-found page). It appears on the home page, as a small guide next to tips, in quiz and drill feedback, and on the not-found page. No external image files.
+- **Palette:** soft pastel tokens (cream background, peach, mint, sky-blue and lavender accents). Team colors are pastel peach and mint. Card reds and blacks stay clearly readable, and all text meets WCAG AA contrast.
+- **Shapes:** generous rounded corners (cards 10px, panels and buttons 16px+), soft shadows, pill-shaped buttons, chunky friendly headings.
+- **Motion:** small, quick delights: a card lifts slightly on hover or press, Dandan bounces on a correct answer, a little confetti burst when a lesson's quizzes are all correct. Everything is CSS-only, and all motion is off under `prefers-reduced-motion`.
+- **Copy tone:** encouraging and short in both languages ("Nice! 🎉" / "答对啦！🎉", "Almost - here's why" / "差一点～看看为什么"). Emoji are used sparingly as decoration, never as the only carrier of meaning.
+- **Fonts:** system fonts only (see the budget below). Latin text uses the system rounded face where available (`ui-rounded`, SF Pro Rounded), with normal sans-serif as the fallback.
+
+### Phone loading budget
+
+Yes, it loads easily on a phone. The app is a few small static files with no server round trips after the first load, and the following budget is enforced:
+
+- JavaScript under **150 KB gzipped** in total (React and react-dom are about 60 KB of that; all lesson text is small). CSS under 20 KB gzipped. Initial page weight under 250 KB in total.
+- **No web fonts.** Chinese web fonts are several MB, so system fonts are mandatory (PingFang SC on iPhone, Noto Sans CJK or the vendor font on Android).
+- **No image files:** cards are HTML and CSS, the mascot and diagrams are inline SVG.
+- The `<meta name="viewport">` is set, touch targets are at least 44x44 px, and layouts are designed for 360px width first.
+- Target Lighthouse mobile scores of at least 90 for Performance and Accessibility on the production build.
+- After the first load everything runs locally, so moving between lessons is instant even on a weak connection.
+- `npm run size` checks the JS and CSS budgets on `dist/` and fails the build when they are exceeded.
 
 ## Proposed architecture
 
@@ -49,7 +74,8 @@ flowchart TD
 index.html, package.json, vite.config.ts, tsconfig*.json, eslint.config.js,
 .prettierrc.json, playwright.config.ts, .github/workflows/ci.yml   tooling
 src/main.tsx                     mounts <LocaleProvider><App/></LocaleProvider>
-src/styles/tokens.css, global.css design tokens (colors, spacing, font stacks), resets
+src/styles/tokens.css, global.css design tokens (pastel colors, radii, shadows, motion, font stacks), resets
+src/components/mascot/           <Mascot expression>: inline SVG Dandan
 src/app/App.tsx, router.ts, routes.ts   hash router + route table
 src/app/Layout.tsx (+ .module.css, strings.ts)   header, nav, language switch
 src/i18n/                        Locale, Localized, LocaleProvider, useLocale, detection
@@ -204,6 +230,14 @@ export function neighbors(id: LessonId): { prev?: Lesson; next?: Lesson };
 
 Text is plain strings. There is no Markdown or HTML in content, so there is no injection risk and no parser. Inline glossary terms are written as plain text, for example "wild card (逢人配)".
 
+### Mascot (`src/components/mascot/`)
+
+```ts
+export type MascotExpression = 'happy' | 'thinking' | 'cheer' | 'oops';
+export function Mascot(props: { expression: MascotExpression; size?: number; label?: Localized }): JSX.Element;
+// decorative (aria-hidden) unless `label` is given
+```
+
 ### Router (`src/app/router.ts`)
 
 ```ts
@@ -268,6 +302,7 @@ Commands (created by ticket 01):
 - `npm run lint` - ESLint (typescript-eslint, react-hooks) plus `prettier --check`
 - `npm test` - Vitest run
 - `npm run build` - production build to `dist/`
+- `npm run size` - fails if `dist/` exceeds the JS or CSS budget in "Phone loading budget"
 - `npm run e2e` - Playwright against the built app
 - `npm run check` - all of the above in order (CI runs this)
 
@@ -282,3 +317,4 @@ A first release, so there is nothing to migrate. `npm run build` produces a stat
 3. **Default language:** follow the browser (Chinese browsers get Chinese, everyone else English), remember the user's choice.
 4. **No saved progress or accounts** in v1.
 5. **Stack:** static Vite + React + TypeScript SPA, no i18n library, hand-drawn CSS cards.
+6. **Look (from owner review):** cute pastel style with an egg mascot named 蛋蛋 / Dandan. Changing the mascot or palette later only touches design tokens and one component.

@@ -56,13 +56,15 @@ Glossary
 29. As a learner, I want a glossary page listing every term in both languages with a short definition, so that I can look up a word I heard at the table.
 
 General
-30. As a phone user, I want the app to be fully usable on a 360px wide screen, so that I can learn on my phone.
-31. As a desktop user, I want comfortable reading width and readable card sizes, so that it doesn't look stretched.
-32. As a keyboard user, I want every control to be reachable and visibly focused, so that I can use the app without a mouse.
-33. As a user, I want a sensible page for unknown links, so that a bad URL doesn't leave me on a blank screen.
-34. As the owner, I want the app to be a static site that any static host can serve, so that hosting is free and simple.
-35. As the owner, I want a build that fails if any text is missing a translation, so that full bilingual support can't regress.
-36. As the owner, I want every card example labelled with a combination to be checked automatically against the rules, so that lessons never teach a wrong example.
+30. As a beginner, I want the app to look cute and friendly, with a little mascot cheering me on, so that learning feels fun instead of intimidating.
+31. As a phone user on a mobile connection, I want the app to load in a couple of seconds and then work instantly, so that I can learn anywhere.
+32. As a phone user, I want the app to be fully usable on a 360px wide screen, so that I can learn on my phone.
+33. As a desktop user, I want comfortable reading width and readable card sizes, so that it doesn't look stretched.
+34. As a keyboard user, I want every control to be reachable and visibly focused, so that I can use the app without a mouse.
+35. As a user, I want a sensible page for unknown links, so that a bad URL doesn't leave me on a blank screen.
+36. As the owner, I want the app to be a static site that any static host can serve, so that hosting is free and simple.
+37. As the owner, I want a build that fails if any text is missing a translation, so that full bilingual support can't regress.
+38. As the owner, I want every card example labelled with a combination to be checked automatically against the rules, so that lessons never teach a wrong example.
 
 ## Implementation Decisions
 
@@ -73,6 +75,8 @@ General
 - Lesson content is typed data: a lesson is an id, title, summary and an ordered list of blocks (`text`, `heading`, `list`, `tip`, `cards`, `seating`, `quiz`). The lesson list and order are fixed in one registry.
 - The rules engine implements [RULES.md](./RULES.md) exactly, and the lesson card examples are tested against it.
 - Cards are drawn with HTML and CSS (rank, suit symbol, red or black). There are no image assets, so licensing is not an issue.
+- Cute pastel visual style with an original egg mascot (蛋蛋 / Dandan) drawn as inline SVG.
+- Phone-first loading budget: under 150 KB gzipped JS, no web fonts, no image files, checked automatically on every build.
 - No progress tracking, accounts, analytics or sound in v1.
 
 ## Testing Decisions

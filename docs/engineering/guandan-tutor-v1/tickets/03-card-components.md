@@ -17,4 +17,4 @@
 - [ ] Accessible: each card has `role="img"` and an `aria-label` from `cardName` in the current locale, with ", wild card" / "，逢人配" appended for a wild card. Suit colors are not the only signal (the symbol is always shown).
 - [ ] `<CardRow cards level? caption? overlap?>` lays out cards in a row that wraps or overlaps so 10 cards fit a 360px-wide screen without horizontal scroll. The optional caption sits under the row.
 - [ ] Component tests: labels switch with locale; wild-card badge and label only for hearts of the level rank; jokers render their labels.
-- [ ] Uses design tokens from `src/styles/tokens.css`; styles in a CSS module.
+- [ ] Cute style per DESIGN.md "Visual style": rounded corners, soft shadow, a slight lift on hover or press (none under reduced motion). Suit colors stay high contrast. Uses design tokens from `src/styles/tokens.css`; styles in a CSS module.
