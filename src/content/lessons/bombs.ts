@@ -13,16 +13,16 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'A bomb (炸弹) is the most powerful kind of play. Any bomb beats any ordinary combination, whatever is on the table, so you can play one whenever it’s your turn. A bomb only loses to a bigger bomb. There are three kinds: four or more cards of one rank, the straight flush and the joker bomb.',
-        zh: '炸弹是最厉害的牌。不管桌上是什么普通牌型，任何炸弹都能管住，所以轮到你时随时都能炸。炸弹只怕更大的炸弹。炸弹分三种：四张及以上同点数的牌、同花顺和四大天王。',
+        en: 'A bomb (炸弹) is the most powerful kind of play. Any bomb beats any ordinary combination, so whenever an ordinary combination is on the table you can bomb it on your turn. A bomb only loses to a bigger bomb. There are three kinds: four or more cards of one rank, the straight flush and the joker bomb.',
+        zh: '炸弹是最厉害的牌。任何炸弹都能管住任何普通牌型，所以只要桌上是普通牌型，轮到你时就能炸。炸弹只怕更大的炸弹。炸弹分三种：四张及以上同点数的牌、同花顺和四大天王。',
       },
     },
     { kind: 'heading', text: { en: 'Four or more of a kind', zh: '四张及以上的炸弹' } },
     {
       kind: 'text',
       text: {
-        en: 'Four to ten cards of the same rank make a bomb, named by its size: a 4-card bomb, a 5-card bomb and so on. More cards always win, so any 5-card bomb beats any 4-card bomb. Bombs of the same size compare by rank with the usual card strength, so a bomb of level cards (级牌) beats a bomb of Aces.',
-        zh: '四到十张点数相同的牌就是炸弹，按张数叫四张炸弹、五张炸弹等等。张数多的一定更大，任何五张炸弹都比四张炸弹大。张数相同就比点数，按平常的牌力来算，所以级牌炸弹比A炸弹大。',
+        en: 'Four to ten cards of the same rank make a bomb, named by its size: a 4-card bomb, a 5-card bomb and so on. Among these bombs, more cards always win, so any 5-card bomb beats any 4-card bomb. Bombs of the same size compare by rank with the usual card strength, so a bomb of level cards (级牌) beats a bomb of Aces.',
+        zh: '四到十张点数相同的牌就是炸弹，按张数叫四张炸弹、五张炸弹等等。这类炸弹张数多的一定更大，任何五张炸弹都比四张炸弹大。张数相同就比点数，按平常的牌力来算，所以级牌炸弹比A炸弹大。',
       },
     },
     {
@@ -62,8 +62,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'Why up to ten? Two decks hold only eight cards of each rank, but the two wild cards (逢人配, the hearts level cards) can join any bomb.',
-        zh: '为什么最多十张？两副牌里每个点数只有八张，但两张逢人配（红心级牌）可以加进任何炸弹。',
+        en: 'Why up to ten? Two decks hold only eight cards of each rank, but the two wild cards (逢人配, the hearts level cards) can join a bomb of any other rank. A wild card can also fill a gap in a straight flush.',
+        zh: '为什么最多十张？两副牌里每个点数只有八张，但两张逢人配（红心级牌）可以加进其他点数的炸弹。逢人配也能补同花顺里缺的那一张。',
       },
     },
     {
@@ -98,6 +98,16 @@ export const lesson: Lesson = {
       cards: ['S9', 'S9', 'H9', 'C9', 'D9', 'D9'],
       combo: 'bomb',
       caption: { en: 'Six 9s beat any straight flush.', zh: '六个9比任何同花顺都大。' },
+    },
+    {
+      kind: 'cards',
+      cards: ['S8', 'S9', 'H7', 'SJ', 'SQ'],
+      level: '7',
+      combo: 'straightFlush',
+      caption: {
+        en: 'At level 7 the hearts 7 is wild and stands in for the 10 of spades: a straight flush in spades, 8 to Q.',
+        zh: '打7时红桃7是逢人配，当黑桃10用：黑桃8到Q的同花顺。',
+      },
     },
     { kind: 'heading', text: { en: 'Joker bomb', zh: '四大天王' } },
     {
@@ -144,8 +154,8 @@ export const lesson: Lesson = {
       level: '7',
       combo: 'bomb',
       caption: {
-        en: 'At level 7: all eight Kings plus both hearts 7s make a 10-card bomb. Only a 10-card bomb of a higher rank or the joker bomb can beat it.',
-        zh: '打7时：八张K加两张红桃7，组成十张炸弹。只有点数更大的十张炸弹或四大天王才能管它。',
+        en: 'At level 7: all eight Kings plus both hearts 7s make a 10-card bomb. It uses both wild cards, so no other 10-card bomb can exist in this deal: only the joker bomb beats it.',
+        zh: '打7时：八张K加两张红桃7，组成十张炸弹。两张逢人配都用在这里了，这一局不可能再有别的十张炸弹，所以只有四大天王能管它。',
       },
     },
     {

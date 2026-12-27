@@ -13,7 +13,7 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'In Guandan you can’t just throw down any cards you like. Every play must be a combination (牌型): a legal shape such as a pair or a straight. There are seven everyday combinations, plus bombs, which get their own lesson next. All examples here are at level 2, so the 2s are level cards (级牌).',
+        en: 'In Guandan you can’t just throw down any cards you like. Every play must be a combination (牌型): a legal shape such as a pair or a straight. There are seven everyday combinations, plus bombs (炸弹), which get their own lesson next. All examples here are at level 2, so the 2s are level cards (级牌).',
         zh: '掼蛋出牌不能随便凑，每一手都必须是合法的牌型，比如对子、顺子。常用的牌型一共七种，另外还有炸弹，下一课专门讲。这一课的例子都按打2来看，所以2是级牌。',
       },
     },
@@ -21,7 +21,7 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'A single (单张) is any one card. A pair (对子) is two cards of the same rank, and a triple (三张) is three. Suits don’t matter, and because the game uses two decks, two identical cards are fine.',
+        en: 'A single (单张) is any one card. A pair (对子) is two cards of the same rank, and a triple (三张, also called 三同张) is three. Suits don’t matter, and because the game uses two decks, two identical cards are fine.',
         zh: '单张就是任意一张牌。对子是两张点数相同的牌，三张（也叫三同张）是三张点数相同的牌。花色不用管，而且因为用的是两副牌，两张一模一样的牌也能凑成对。',
       },
     },
@@ -64,15 +64,15 @@ export const lesson: Lesson = {
       combo: 'triple',
       caption: {
         en: 'A triple of 7s. Jokers can never make a triple.',
-        zh: '三张7。王不能组成三张。',
+        zh: '三个7。王不能组成三张。',
       },
     },
     { kind: 'heading', text: { en: 'Full house', zh: '三带二' } },
     {
       kind: 'text',
       text: {
-        en: 'A full house (三带二) is a triple plus a pair. When two full houses meet, only the triple counts, so the pair can be anything, even a pair of jokers.',
-        zh: '三带二就是三张带一对。两个三带二比大小时只看三张，带的那一对是什么都无所谓，带一对王也可以。',
+        en: 'A full house (三带二) is a triple plus a pair. When two full houses meet, only the triple counts, so the pair can be any pair, even a pair of jokers.',
+        zh: '三带二就是三张带一对。两个三带二比大小时只看三张，带的那一对是哪一对都无所谓，带一对王也可以。',
       },
     },
     {
@@ -97,7 +97,7 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'These three are sequences: ranks in a row. A straight (顺子) is exactly 5 consecutive ranks. A tube (三连对, also called 木板) is exactly 3 consecutive pairs. A plate (钢板) is exactly 2 consecutive triples. Jokers can never be part of a sequence.',
+        en: 'These three are sequences: ranks in a row. A straight (顺子) is exactly 5 consecutive ranks. A tube (三连对, also called 木板) is exactly 3 consecutive pairs. A plate (钢板, also called 三同连张) is exactly 2 consecutive triples. Jokers can never be part of a sequence.',
         zh: '这三种都是连着的牌。顺子是正好五张点数相连的牌；三连对（也叫木板）是正好三个相连的对子；钢板（也叫三同连张）是正好两个相连的三张。王永远不能放进连牌里。',
       },
     },
@@ -149,6 +149,12 @@ export const lesson: Lesson = {
     },
     {
       kind: 'cards',
+      cards: ['SA', 'HA', 'S2', 'C2', 'S3', 'H3'],
+      combo: 'tube',
+      caption: { en: 'A low tube: A-A-2-2-3-3.', zh: 'A当最小的三连对：AA2233。' },
+    },
+    {
+      kind: 'cards',
       cards: ['SQ', 'HQ', 'CK', 'DK', 'SA', 'HA'],
       combo: 'tube',
       caption: { en: 'A high tube: Q-Q-K-K-A-A.', zh: 'A当最大的三连对：QQKKAA。' },
@@ -164,6 +170,12 @@ export const lesson: Lesson = {
       cards: ['SA', 'HA', 'CA', 'S2', 'C2', 'D2'],
       combo: 'plate',
       caption: { en: 'A low plate: A-A-A-2-2-2.', zh: 'A当最小的钢板：AAA222。' },
+    },
+    {
+      kind: 'cards',
+      cards: ['SK', 'HK', 'CK', 'SA', 'HA', 'CA'],
+      combo: 'plate',
+      caption: { en: 'A high plate: K-K-K-A-A-A.', zh: 'A当最大的钢板：KKKAAA。' },
     },
     { kind: 'heading', text: { en: 'Beating a play', zh: '怎样管上' } },
     {
@@ -181,8 +193,8 @@ export const lesson: Lesson = {
           zh: '同一种牌型：对子只能用对子管。就算是三个A，也管不了一对3。',
         },
         {
-          en: 'Same number of cards: a tube is made of pairs, but its 6 cards can’t beat a 2-card pair.',
-          zh: '同样张数：三连对虽然由对子组成，但它有六张，不能拿来管两张的对子。',
+          en: 'Same number of cards: every type here has a fixed size. A straight is always exactly 5 cards, so a 6-card run like 5-6-7-8-9-10 is not a straight at all and can’t beat one.',
+          zh: '同样张数：这里每种牌型的张数都是固定的。顺子永远正好五张，所以5-6-7-8-9-10这样的六张连牌根本不算顺子，也管不了顺子。',
         },
         {
           en: 'Stronger: a pair of Jacks beats a pair of 8s, and three 9s with any pair beat three 8s with any pair.',
