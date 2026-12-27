@@ -27,8 +27,8 @@ describe('CardRow', () => {
   it('passes the level on so the wild card is marked', () => {
     renderRow({ cards: ['H3', 'S3', 'H4'], level: '3' }, 'zh');
     expect(screen.getAllByRole('img').map((el) => el.getAttribute('aria-label'))).toEqual([
-      '红桃3，逢人配',
-      '黑桃3',
+      '红桃3，级牌，逢人配',
+      '黑桃3，级牌',
       '红桃4',
     ]);
   });
@@ -66,6 +66,15 @@ describe('CardRow', () => {
     expect(overlapped).toHaveAttribute('data-overlap', 'true');
     for (const item of within(overlapped).getAllByRole('listitem')) {
       expect(item.className).toMatch(/(^|\s)-ml-/);
+    }
+  });
+
+  it('raises a card above its neighbours on hover, press and keyboard focus', () => {
+    renderRow({ cards: ['H5', 'S6'], overlap: true });
+    for (const item of screen.getAllByRole('listitem')) {
+      expect(item.className).toMatch(/\bhover:z-10\b/);
+      expect(item.className).toMatch(/\bactive:z-10\b/);
+      expect(item.className).toMatch(/\bfocus-within:z-10\b/);
     }
   });
 

@@ -11,3 +11,6 @@ export const WILD_BADGE: Localized = { en: 'wild', zh: '配' };
 
 /** Appended to the wild card's accessible name. */
 export const WILD_SUFFIX: Localized = { en: ', wild card', zh: '，逢人配' };
+
+/** Appended to every level card's accessible name (before the wild suffix). */
+export const LEVEL_SUFFIX: Localized = { en: ', level card', zh: '，级牌' };

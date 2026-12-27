@@ -37,7 +37,10 @@ export function CardRow({
       >
         {cards.map((code, i) => (
           // Two decks: the same code can appear twice, so the position is the key.
-          <li key={i} className={`flex hover:z-10 ${overlap ? OVERLAP[size].item : ''}`}>
+          <li
+            key={i}
+            className={`flex hover:z-10 focus-within:z-10 active:z-10 ${overlap ? OVERLAP[size].item : ''}`}
+          >
             <Card code={code} level={level} size={size} />
           </li>
         ))}
