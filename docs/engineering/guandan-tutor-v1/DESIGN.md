@@ -1,0 +1,284 @@
+# Guandan Tutor v1 design
+
+Spec: ./SPEC.md - Rules: ./RULES.md - Glossary: /GLOSSARY.md - ADRs: /docs/adr/0001, /docs/adr/0002
+
+Status: waiting for owner approval. No production code until this exact file is approved.
+
+## Requirements and constraints
+
+- Teach a complete beginner the full rules of Guandan through about 9 short lessons, a "can it beat?" practice drill and a glossary.
+- Full Simplified Chinese and English support: a language switch on every page, every UI string and every piece of content translated, the choice remembered, `<html lang>` kept in sync.
+- Keep it simple: static site, no backend, few dependencies, one obvious way to do each thing.
+- Correctness: lessons and drill must agree with RULES.md. This is enforced by tests, not by review alone.
+- Non-functional: works on a 360px phone and on desktop; keyboard accessible; the whole app loads in one small bundle (target under 200 KB gzipped JS); latest two versions of evergreen browsers.
+
+## Proposed architecture
+
+A Vite + React 19 + TypeScript (strict) single-page app. Pages are chosen by a tiny hash router. All content is bundled TypeScript data.
+
+```mermaid
+flowchart TD
+  main[main.tsx] --> LP[LocaleProvider<br/>i18n core]
+  LP --> App[App: hash router + route table]
+  App --> Layout[Layout: header, nav, language switch]
+  Layout --> Pages
+  subgraph Pages
+    Home[HomePage]
+    Lesson[LessonPage]
+    Practice[PracticePage]
+    Gloss[GlossaryPage]
+    NF[NotFoundPage]
+  end
+  Lesson --> LV[lesson block renderer + Quiz]
+  LV --> CardsUI[Card / CardRow components]
+  Practice --> Drill[drill generator]
+  Drill --> Rules[rules engine<br/>pure functions]
+  Practice --> CardsUI
+  Lesson --> Content[(content: lesson registry + lessons)]
+  Home --> Content
+  Gloss --> GlossData[(content: glossary)]
+  CardsUI --> CardModel[card model: codes, parse, names]
+  Rules --> CardModel
+  ContentTests[content tests] -.verify.-> Content
+  ContentTests -.uses.-> Rules
+```
+
+### Directory layout and ownership
+
+```
+index.html, package.json, vite.config.ts, tsconfig*.json, eslint.config.js,
+.prettierrc.json, playwright.config.ts, .github/workflows/ci.yml   tooling
+src/main.tsx                     mounts <LocaleProvider><App/></LocaleProvider>
+src/styles/tokens.css, global.css design tokens (colors, spacing, font stacks), resets
+src/app/App.tsx, router.ts, routes.ts   hash router + route table
+src/app/Layout.tsx (+ .module.css, strings.ts)   header, nav, language switch
+src/i18n/                        Locale, Localized, LocaleProvider, useLocale, detection
+src/cards/                       CardCode, parse, localized card names (model, no UI)
+src/rules/                       rules engine (pure, no React)
+src/components/cards/            <Card>, <CardRow>
+src/components/lesson/           <LessonBody> block renderer, <Quiz>, <SeatingDiagram>
+src/content/types.ts             Lesson, Block, GlossaryEntry
+src/content/lessons/index.ts     lesson registry (order)
+src/content/lessons/<id>.ts      one file per lesson
+src/content/glossary.ts          glossary entries
+src/features/practice/           drill generator + grading
+src/pages/*.tsx                  one file per page
+e2e/*.spec.ts                    Playwright
+```
+
+Feature-local UI strings live in a `strings.ts` next to the component that uses them, typed as `Localized`. There is no global string catalog, which keeps parallel tickets from editing one hotspot file.
+
+### Routes (hash based, works on any static host)
+
+| Hash | Page |
+| --- | --- |
+| `#/` | HomePage: one-line pitch, "Start learning", lesson list with summaries |
+| `#/lesson/<lessonId>` | LessonPage: title, blocks, quizzes, previous/next |
+| `#/practice` | PracticePage: "can it beat?" drill |
+| `#/glossary` | GlossaryPage |
+| anything else | NotFoundPage with a link home |
+
+The language is not part of the URL: switching re-renders the same route.
+
+### Curriculum (fixed in the registry by ticket 01)
+
+| # | id | Covers (RULES.md section) |
+| --- | --- | --- |
+| 1 | `table-and-teams` | Table, partners, goal of the game |
+| 2 | `cards-and-strength` | 108 cards, card strength order |
+| 3 | `level-and-wild-cards` | Levels, level card, wild card |
+| 4 | `combinations` | Single through plate, sequences, following rule |
+| 5 | `bombs` | Bombs, straight flush, joker bomb, bomb order |
+| 6 | `playing-a-trick` | Lead, follow, pass, partner takes the lead |
+| 7 | `finishing-and-levels` | Finishing order, level-ups |
+| 8 | `tribute` | Tribute, double tribute, return, resisting, who leads |
+| 9 | `winning-the-match` | Winning at A, short beginner tips, where to go next |
+
+## Alternatives considered
+
+1. **Content site (Astro) with Markdown per language plus interactive islands.** Good for prose and SEO. It lost because nearly every page needs the same interactive pieces (cards, quizzes, switch). Also, per-language Markdown duplicates the card examples and quiz answers across two files, so they can drift apart, and a missing translation isn't a type error. See ADR 0002.
+2. **react-i18next with per-locale JSON catalogs.** This is the industry default. It lost because key-based catalogs fail silently at runtime (falling back to the key or the other language) and would need extra tooling just to match what the `Localized` type gives for free. It would also be our largest dependency.
+3. **A playable game against bots instead of a drill.** It would be the most engaging, but it needs a turn engine, bot logic, tribute flow and a much larger UI, roughly 3 to 5 times the work. It is out of scope for v1. The rules engine is designed so a game could later reuse `classify` and `beats`.
+4. **No rules engine, hand-authored quizzes only.** Simpler, but nothing would check that lesson examples are right, and there would be no endless practice. The engine is small (pure functions), and it is the safety net that keeps the content correct.
+
+## Interfaces and data models
+
+### i18n (`src/i18n/`)
+
+```ts
+export type Locale = 'en' | 'zh';
+export const LOCALES: readonly Locale[] = ['en', 'zh'];
+export type Localized<T = string> = Readonly<Record<Locale, T>>;
+// Interpolation uses functions: Localized<(n: number) => string>
+
+export const STORAGE_KEY = 'guandan-tutor.locale';
+export function detectLocale(stored: string | null, languages: readonly string[]): Locale;
+
+export function LocaleProvider(props: { children: ReactNode; initial?: Locale }): JSX.Element;
+export function useLocale(): {
+  locale: Locale;
+  setLocale(l: Locale): void;        // updates state, localStorage, <html lang>
+  t<T>(value: Localized<T>): T;      // picks the current locale's value
+};
+```
+
+`<html lang>` is `en` or `zh-CN`. `document.title` is set per page through `t`.
+
+### Card model (`src/cards/`)
+
+```ts
+export type Suit = 'S' | 'H' | 'C' | 'D';              // spades, hearts, clubs, diamonds
+export type Rank = '2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'|'10'|'J'|'Q'|'K'|'A';
+export type CardCode = `${Suit}${Rank}` | 'SJ' | 'BJ';  // SJ small joker, BJ big joker
+export type Card =
+  | { kind: 'suited'; suit: Suit; rank: Rank; code: CardCode }
+  | { kind: 'joker'; size: 'small' | 'big'; code: CardCode };
+export function parseCard(code: string): Card;          // throws on invalid code
+export function isCardCode(code: string): code is CardCode;
+export function cardName(card: Card): Localized;        // "5 of hearts" / "红桃5", "Big joker" / "大王"
+export const RANKS: readonly Rank[];                    // natural order 2..A
+```
+
+Content authors write cards as `CardCode` literals, for example `['H5', 'S5']`, so typos are type errors.
+
+### Rules engine (`src/rules/`) - pure, no React, no DOM
+
+```ts
+export type ComboType =
+  | 'single' | 'pair' | 'triple' | 'fullHouse'
+  | 'straight' | 'tube' | 'plate'
+  | 'bomb' | 'straightFlush' | 'jokerBomb';
+
+export interface Combo {
+  type: ComboType;
+  cards: readonly CardCode[];   // as played
+  length: number;               // card count
+  strength: number;             // comparable within the same type and length
+}
+
+export function isWild(card: CardCode, level: Rank): boolean;
+export function cardStrength(card: CardCode, level: Rank): number; // RULES.md strength order
+/** Every valid reading of these cards at this level; [] if none. Deduplicated by (type, strength). */
+export function classify(cards: readonly CardCode[], level: Rank): Combo[];
+export function isBomb(type: ComboType): boolean;
+/** True if `play` may be played on top of `onTable`. */
+export function beats(play: Combo, onTable: Combo): boolean;
+/** Why `play` does or doesn't beat `onTable`, for explanations. */
+export type BeatReason =
+  | 'higher' | 'notHigher' | 'differentType' | 'differentLength'
+  | 'bombBeatsNonBomb' | 'nonBombCannotBeatBomb' | 'biggerBomb' | 'smallerBomb';
+export function compare(play: Combo, onTable: Combo): { beats: boolean; reason: BeatReason };
+export const comboName: Record<ComboType, Localized>;  // localized combo names
+```
+
+`classify` with wild cards tries every non-joker substitution for each wild card (52 suited cards each, at most 2 wild cards, so at most 2,704 candidate hands) and keeps the distinct valid readings. This is fast enough with no cleverness.
+
+### Content (`src/content/types.ts`)
+
+```ts
+export type LessonId =
+  | 'table-and-teams' | 'cards-and-strength' | 'level-and-wild-cards' | 'combinations'
+  | 'bombs' | 'playing-a-trick' | 'finishing-and-levels' | 'tribute' | 'winning-the-match';
+
+export type Block =
+  | { kind: 'heading'; text: Localized }
+  | { kind: 'text'; text: Localized }
+  | { kind: 'list'; items: readonly Localized[] }
+  | { kind: 'tip'; text: Localized }
+  | { kind: 'seating'; caption?: Localized }   // static 4-seat diagram, partners opposite
+  | { kind: 'cards'; cards: readonly CardCode[]; level?: Rank;
+      combo?: ComboType | 'invalid';            // checked against the engine by tests
+      caption?: Localized }
+  | { kind: 'quiz'; question: Localized; cards?: readonly CardCode[]; level?: Rank;
+      options: readonly Localized[]; answer: number; explanation: Localized };
+
+export interface Lesson { id: LessonId; title: Localized; summary: Localized; blocks: readonly Block[] }
+export type GlossaryGroup = 'game' | 'cardsAndLevels' | 'combinations' | 'finishingAndTribute';
+export interface GlossaryEntry { id: string; group: GlossaryGroup; en: string; zh: string; definition: Localized }
+
+// src/content/lessons/index.ts
+export const LESSONS: readonly Lesson[];               // course order
+export function getLesson(id: string): Lesson | undefined;
+export function neighbors(id: LessonId): { prev?: Lesson; next?: Lesson };
+```
+
+Text is plain strings. There is no Markdown or HTML in content, so there is no injection risk and no parser. Inline glossary terms are written as plain text, for example "wild card (逢人配)".
+
+### Router (`src/app/router.ts`)
+
+```ts
+export type Route =
+  | { name: 'home' } | { name: 'lesson'; id: string }
+  | { name: 'practice' } | { name: 'glossary' } | { name: 'notFound' };
+export function parseHash(hash: string): Route;
+export function href(route: Route): string;            // '#/lesson/bombs'
+export function useRoute(): Route;                     // subscribes to hashchange
+```
+
+### Practice drill (`src/features/practice/`)
+
+```ts
+export interface DrillQuestion { level: Rank; onTable: Combo; play: Combo; answer: boolean; reason: BeatReason }
+export function generateQuestion(rng: () => number): DrillQuestion;  // seeded rng for tests
+```
+
+The generator picks a level, then a table combo and a candidate play from a weighted mix: same type higher or lower, different type, different length, bombs, and wild-card cases. The answer always comes from `compare`, never from the generator's intent.
+
+## State ownership and invariants
+
+| State | Owner | Notes |
+| --- | --- | --- |
+| Current locale | `LocaleProvider` | Mirrored to `localStorage` and `<html lang>` only by `setLocale` and on mount. |
+| Current route | `window.location.hash` | `useRoute` derives from it; nothing else stores the route. |
+| Quiz answer state | each `<Quiz>` instance | Local, reset on lesson change. Not persisted. |
+| Drill session (current question, score) | `PracticePage` | Local, not persisted. |
+| Lessons, glossary | static modules | Immutable. |
+
+Invariants:
+- Every `Localized` value has a non-empty `en` and `zh` (types plus content test).
+- Every rendered user-visible string comes from a `Localized` value through `t`. Components contain no string literals visible to the user (enforced by review and the e2e language checks).
+- Every `cards` block `combo` label equals one of `classify(cards, level ?? '2')` readings, or `classify` returns `[]` when the label is `'invalid'`.
+- Every quiz has `0 <= answer < options.length` and at least 2 options.
+- Lesson ids in the registry are unique and every `LessonId` appears exactly once.
+
+## Failure handling and recovery
+
+- **Unknown route or lesson id:** NotFoundPage with a link home; no crash.
+- **`localStorage` unavailable (private mode, blocked):** detection and saving are wrapped in try/catch. The app falls back to the browser-language default for the session.
+- **Invalid saved locale value:** ignored, then detection runs.
+- **Render error:** a top-level React error boundary shows a bilingual "Something went wrong - reload" message (both languages shown, because the locale may be the broken part).
+- **Content errors** (bad card code, wrong combo label, missing translation) fail typecheck or tests at build time and never reach users.
+
+## Concurrency and consistency
+
+Not applicable: a single-user, client-only app with no shared or async state. The one cross-tab case is two tabs choosing different languages; each tab keeps its own in-memory locale, and the last choice saved wins on the next load. We accept that.
+
+## Testing strategy
+
+| Seam | Level | Tool |
+| --- | --- | --- |
+| `detectLocale`, `parseHash`, `parseCard`, `cardName` | unit | Vitest |
+| Rules engine `classify` / `compare` / `beats` | table-driven unit, one table per RULES.md section | Vitest |
+| Content registry and glossary (invariants above) | data tests | Vitest |
+| Language switch, quiz feedback, drill grading, not-found | page-level component tests | Vitest + React Testing Library + jsdom |
+| Real flows in both languages, phone and desktop widths | end to end on `vite preview` | Playwright (Chromium) |
+
+Commands (created by ticket 01):
+- `npm run typecheck` - `tsc -b --noEmit`
+- `npm run lint` - ESLint (typescript-eslint, react-hooks) plus `prettier --check`
+- `npm test` - Vitest run
+- `npm run build` - production build to `dist/`
+- `npm run e2e` - Playwright against the built app
+- `npm run check` - all of the above in order (CI runs this)
+
+## Rollout and compatibility
+
+A first release, so there is nothing to migrate. `npm run build` produces a static `dist/` with relative asset paths (`base: './'`), so it can be served from any static host or subfolder. CI (GitHub Actions) runs `npm run check` on pull requests. Choosing a host and deploying are out of scope until the owner picks one.
+
+## Owner decisions (defaults chosen, change any before approving)
+
+1. **Scope:** lessons + "can it beat?" drill + glossary. No playable game against bots in v1.
+2. **Ruleset:** standard rules as written in RULES.md. A native player should skim it before content tickets start.
+3. **Default language:** follow the browser (Chinese browsers get Chinese, everyone else English), remember the user's choice.
+4. **No saved progress or accounts** in v1.
+5. **Stack:** static Vite + React + TypeScript SPA, no i18n library, hand-drawn CSS cards.
