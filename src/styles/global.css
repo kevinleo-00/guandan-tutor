@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+
+/* Only our own theme ships; daisyUI's built-in themes are left out to save bytes. */
+@plugin 'daisyui' {
+  themes: false;
+}
+
+/*
+ * The `guandan` theme, based on daisyUI's pastel `cupcake`: cream background, mint and peach
+ * team colors (primary, secondary), lavender accent, sky-blue info, large radii, pill buttons.
+ * Every color is paired with a dark content color that meets WCAG AA (4.5:1) on it.
+ */
+@plugin 'daisyui/theme' {
+  name: 'guandan';
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: oklch(98.5% 0.012 85);
+  --color-base-200: oklch(95.5% 0.02 80);
+  --color-base-300: oklch(91% 0.026 75);
+  --color-base-content: oklch(30% 0.05 300);
+  --color-primary: oklch(86% 0.1 168);
+  --color-primary-content: oklch(30% 0.06 175);
+  --color-secondary: oklch(87% 0.075 50);
+  --color-secondary-content: oklch(32% 0.08 40);
+  --color-accent: oklch(87% 0.065 300);
+  --color-accent-content: oklch(30% 0.09 300);
+  --color-neutral: oklch(33% 0.04 300);
+  --color-neutral-content: oklch(96% 0.01 300);
+  --color-info: oklch(86% 0.075 235);
+  --color-info-content: oklch(30% 0.07 245);
+  --color-success: oklch(86% 0.11 155);
+  --color-success-content: oklch(30% 0.07 160);
+  --color-warning: oklch(90% 0.11 92);
+  --color-warning-content: oklch(32% 0.07 60);
+  --color-error: oklch(82% 0.1 18);
+  --color-error-content: oklch(32% 0.11 20);
+
+  --radius-selector: 1rem;
+  --radius-field: 2rem;
+  --radius-box: 1.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@theme {
+  /* System fonts only: no web fonts (Chinese web fonts are several MB). */
+  --font-sans:
+    ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC',
+    'Source Han Sans SC', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  /* Comfortable reading width; use with `max-w-content`. */
+  --container-content: 45rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-base-100 font-sans text-base-content antialiased;
+  }
+
+  /* Visible focus for keyboard users on every interactive element. */
+  :focus-visible {
+    outline: 3px solid var(--color-info-content);
+    outline-offset: 2px;
+  }
+
+  /* 44px minimum touch targets. Buttons get it everywhere. */
+  button,
+  [role='button'],
+  .btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Links opt in: every link in a <nav>, plus any element with `tap-target` (for example a
+     standalone link or a lesson list row). Links inside running text stay inline. */
+  nav a,
+  .tap-target {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
