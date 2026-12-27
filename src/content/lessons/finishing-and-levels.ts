@@ -18,7 +18,7 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'A deal (一局) ends as soon as only one player still holds cards, or as soon as both players of one team are out. If you go first and your partner goes second, the deal stops right there and the other two players do not play on.',
+        en: 'A deal (一局) ends as soon as only one player still holds cards, or as soon as both players of one team are out. If you go first and your partner goes second, the deal stops right there and the other two do not play on.',
         zh: '只剩一个人手里还有牌，或者同一队的两个人都出完了，这一局就结束了。比如你头游、搭档二游，这局当场结束，另外两个人不用再打。',
       },
     },
@@ -79,8 +79,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'Reaching A does not win the match yet. You still have to get past A (过A), which lesson 9 explains.',
-        zh: '不过，打到A还不算赢，还得过A才行，第9课会讲怎么过。',
+        en: 'Reaching A does not win the match by itself. Lesson 9 explains how to finish at A.',
+        zh: '升到A还不算赢，怎样打过A，第9课再讲。',
       },
     },
     {

@@ -115,16 +115,16 @@ describe('review fixes (PR #3)', () => {
     const en = allText(playingATrick, 'en');
     const zh = allText(playingATrick, 'zh');
     expect(en).toMatch(/all three/i);
-    expect(zh).toContain('三个人都');
+    expect(zh).toContain('三家都');
     expect(en).not.toMatch(/out of this trick/i);
     expect(zh).not.toContain('出局');
   });
 
   it('lesson 7: the deal-end text says the same in both languages and A is not a win yet', () => {
     const en = allText(finishingAndLevels, 'en');
-    expect(en).toMatch(/other two players do not play on/i);
+    expect(en).toMatch(/other two do not play on/i);
     expect(en).toMatch(/reaching A does not win the match/i);
-    expect(allText(finishingAndLevels, 'zh')).toContain('打到A还不算赢');
+    expect(allText(finishingAndLevels, 'zh')).toContain('升到A还不算赢');
   });
 
   it('lesson 8: the last-place player pays tribute, not "the losers"', () => {
@@ -137,7 +137,7 @@ describe('review fixes (PR #3)', () => {
   it('lesson 9: names 过A with the partner-not-last condition and never says playing at A proves you won the last deal', () => {
     const first = winningTheMatch.blocks[0];
     const intro = first ? blockTexts(first) : [];
-    expect(intro.map((t) => t.en).join(' ')).toMatch(/get past A \(过A\).*not last/);
+    expect(intro.map((t) => t.en).join(' ')).toMatch(/get past A \(过A\).*partner finishing last/);
     expect(intro.map((t) => t.zh).join(' ')).toMatch(/过A.*末游/);
     const en = allText(winningTheMatch, 'en');
     const zh = allText(winningTheMatch, 'zh');

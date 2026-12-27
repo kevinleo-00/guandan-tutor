@@ -4,15 +4,15 @@ export const lesson: Lesson = {
   id: 'tribute',
   title: { en: 'Tribute', zh: '进贡' },
   summary: {
-    en: 'From the second deal on, the last-place player pays tribute and gets a card back.',
-    zh: '从第二局开始，上一局的末游要进贡，收贡的人再还一张牌。',
+    en: 'From the second deal on, the last player gives a tribute card and gets a card back.',
+    zh: '从第二局开始，末游要进贡，收到贡牌的人要还贡。',
   },
   blocks: [
     {
       kind: 'text',
       text: {
-        en: 'There is no tribute in the first deal: a randomly chosen player leads. From the second deal on, after the cards are dealt and before anyone plays, the player who was last (末游) in the last deal pays tribute (进贡). In a double tribute, their partner pays too.',
-        zh: '第一局不进贡，随机选一个人首出。从第二局开始，发完牌、还没出牌之前，上一局的末游要先进贡；如果是双下，末游的搭档也要一起进贡。',
+        en: 'There is no tribute in the first deal: a randomly chosen player leads. From the second deal on, after the cards are dealt and before anyone plays, the player who was last in the previous deal pays tribute (进贡). In a double tribute, their partner pays too.',
+        zh: '第一局不进贡，随机选一个人首出。从第二局开始，发完牌、还没出牌之前，上一局的末游要先进贡；双下时，末游的搭档也要进贡。',
       },
     },
     {
@@ -22,7 +22,7 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'The last-place player gives their single strongest card to the player who was first out (头游). Wild cards (逢人配) are never given as tribute, so if your strongest card is a hearts level card, you give your next strongest instead.',
+        en: 'The last-place player (末游) gives their single strongest card to the player who was first out (头游). Wild cards (逢人配) are never given as tribute, so if your strongest card is a hearts level card, you give your next strongest instead.',
         zh: '上一局的末游把手里最大的一张牌交给上一局的头游。逢人配（红桃级牌）不能拿来进贡：如果你最大的牌是红桃级牌，就交下一张最大的。',
       },
     },

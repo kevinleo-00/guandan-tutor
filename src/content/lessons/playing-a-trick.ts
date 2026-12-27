@@ -79,7 +79,7 @@ export const lesson: Lesson = {
       kind: 'cards',
       cards: ['SK', 'HK'],
       combo: 'pair',
-      caption: { en: 'Step 4: bigger again.', zh: '第4步：再大一些。' },
+      caption: { en: 'Step 4: bigger again.', zh: '第4步：又更大了。' },
     },
     {
       kind: 'cards',
@@ -97,8 +97,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'Now suppose that pair of aces was the last two cards in your partner’s hand. Your partner is out, but the trick goes on: the left opponent, you and the right opponent may each still beat the aces. Only if all three of you pass does your partner win the trick. Your partner cannot lead, so the lead passes to you: this is called partner takes the lead (接风). Whenever the winner of a trick has no cards left, their partner leads the next trick.',
-        zh: '假如那对A正好是搭档手里最后两张牌，搭档就出完了，但这一轮还没结束：左手对手、你和右手对手还可以接着管。只有你们三个人都不要，这一轮才归搭档。搭档已经没牌，没法首出，就由你来出下一轮，这就叫“接风”。规则就是：谁赢了这一轮却已经没牌，就由谁的搭档接着首出。',
+        en: 'Now suppose that pair of aces was the last two cards in your partner’s hand. Your partner is out, but the trick goes on: the others may still beat the aces. If all three pass, your partner wins the trick but has no cards to lead with, so the lead passes to you. This is called partner takes the lead (接风). Whenever the winner of a trick has no cards left, their partner leads the next trick.',
+        zh: '假如那对A正好是搭档手里最后两张牌，搭档就出完了，但这一轮还没结束，其他人仍然可以管。如果三家都不要，这一轮归搭档，可搭档已经没牌了，就由你接着首出，这就叫“接风”。只要赢下一轮的人手里没牌了，就由这个人的搭档接着首出。',
       },
     },
     {
@@ -141,8 +141,8 @@ export const lesson: Lesson = {
       },
       options: [
         {
-          en: 'Nothing, a pass is final for this trick',
-          zh: '什么也不能做，说过“不要”这一轮就不能再出',
+          en: 'Nothing - once you pass, you sit out the rest of the trick',
+          zh: '什么也不能做，说过“不要”就不能再出了',
         },
         { en: 'Play a stronger combination or pass again', zh: '出更大的牌，或者再说一次“不要”' },
       ],

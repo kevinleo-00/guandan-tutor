@@ -11,8 +11,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'A match (整场) is a series of deals. Both teams start at level 2 and climb toward A. To win the whole match, a team has to get past A (过A): win a deal played at A with the partner of the first-out player not last.',
-        zh: '一整场由很多局组成。两队都从2开始往上打，目标是A。想赢下整场，就得过A：在打A的一局里赢下来，而且头游的搭档不是末游。',
+        en: 'A match (整场) is a series of deals. Both teams start at level 2 and climb toward A. The first team to get past A (过A), by winning a deal played at A without the first-out player’s partner finishing last, wins the whole match.',
+        zh: '一整场由很多局组成。两队都从2开始往上打，目标是A。谁先过A（在打A的一局里赢，而且头游的搭档不是末游），谁就赢下整场。',
       },
     },
     {
@@ -28,7 +28,7 @@ export const lesson: Lesson = {
         },
         {
           en: 'The deal must be played at A. Usually that is because your team won the deal before it.',
-          zh: '这一局打的必须是A。一般来说，这是因为上一局是你们队赢的。',
+          zh: '这一局要打的是A，一般也就是上一局你们队赢了。',
         },
         {
           en: 'You must win that deal with the partner of the first-out player not last: first and second out, or first and third out.',
@@ -39,8 +39,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'If your team wins a deal at A but your partner is last, you have not won the match yet. Your level cannot go above A, so you stay at A and the next deal is played at A again for another try. If the other team wins instead, the next deal is played at their level, so usually you need to win another deal before you get to play at A again.',
-        zh: '如果在打A的这一局赢了，但搭档是末游，那还不算赢下整场。级数不能超过A，所以你们队还是A，下一局接着打A，再来一次。要是这一局被对方赢了，下一局就打对方的级，一般你们要再赢一局，才能重新打A。',
+        en: 'If your team wins a deal at A but your partner is last, you have not won the match yet. Your level cannot go above A, so you stay at A and the next deal is played at A again for another try. If the other team wins instead, the next deal is played at their level, so you usually have to win a deal before you get to play at A again.',
+        zh: '如果在打A的这一局赢了，但搭档是末游，那还不算赢下整场。级数不能超过A，所以你们队还是A，下一局接着打A，再来一次。要是这一局被对方赢了，下一局就打对方的级，你们一般得先赢回一局，才能重新打A。',
       },
     },
     {
@@ -79,7 +79,7 @@ export const lesson: Lesson = {
       kind: 'tip',
       text: {
         en: 'Winning is a team effort: getting both of you out early is worth more than one fast finish.',
-        zh: '掼蛋拼的是配合：两个人都早点出完，比一个人抢先出完更划算。',
+        zh: '掼蛋拼的是配合：两个人都早点出完，比一个人飞快出完更重要。',
       },
     },
     {
