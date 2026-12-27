@@ -4,6 +4,7 @@
  */
 import { parseCard, RANKS, type CardCode, type ComboType, type Rank, type Suit } from '../cards';
 import type { Localized } from '../i18n';
+import { TYPE_ORDER } from './typeOrder';
 
 export type { ComboType } from '../cards';
 
@@ -39,9 +40,6 @@ export const comboName: Record<ComboType, Localized> = {
   straightFlush: { en: 'Straight flush', zh: '同花顺' },
   jokerBomb: { en: 'Joker bomb', zh: '四大天王' },
 };
-
-/** Output order of `classify`: types in this order, strongest first within a type. */
-const TYPE_ORDER: readonly ComboType[] = Object.keys(comboName) as ComboType[];
 
 const SUITS: readonly Suit[] = ['S', 'H', 'C', 'D'];
 const MAX_COMBO_CARDS = 10;
@@ -158,9 +156,17 @@ function shapeOf(cards: readonly Concrete[], level: Rank): Shape | undefined {
 }
 
 /**
- * Every valid reading of these cards at this level; [] if none. Each wild card is tried as
- * every suited card (including itself). Deduplicated by (type, strength). Ordered by type,
- * strongest first within a type. Throws on an invalid card code.
+ * Every valid reading of these cards at this level; [] if none. Throws on an invalid card code.
+ *
+ * - Each wild card is tried as every suited card, itself included. Readings are deduplicated
+ *   by (type, strength).
+ * - Readings are ordered by type, not by strength: types in ComboType order (non-bombs, then
+ *   bomb, straightFlush, jokerBomb), strongest first within a type. So `[0]` is not the
+ *   strongest reading, and bombs come after non-bombs. Pick a reading with `compare`.
+ * - A natural five-card same-suit run reads only as a straight flush.
+ * - A straight-flush shape that contains a wild card also reads as a plain straight, because
+ *   the wild card can stand for a card of another suit.
+ * - A lone wild card reads as 13 singles, and two wild cards read as 13 pairs (one per rank).
  */
 export function classify(cards: readonly CardCode[], level: Rank): Combo[] {
   const parsed = cards.map(parseCard);
@@ -196,14 +202,30 @@ export function classify(cards: readonly CardCode[], level: Rank): Combo[] {
   );
 }
 
-/** Bomb order: 4 < 5 < straight flush < 6 < 7 < 8 < 9 < 10 < joker bomb. */
+/**
+ * Bomb tiers for RULES.md "Bomb order, low to high":
+ *
+ * | tier | RULES.md bomb      |
+ * | ---- | ------------------ |
+ * | 4    | 4-card bomb        |
+ * | 5    | 5-card bomb        |
+ * | 6    | straight flush     |
+ * | 7-11 | 6- to 10-card bomb |
+ * | 12   | joker bomb         |
+ *
+ * Within a tier, bombs compare by `strength` (rank for N-card bombs, top card for straight
+ * flushes).
+ */
 function bombTier(combo: Combo): number {
-  if (combo.type === 'jokerBomb') return MAX_COMBO_CARDS + 2;
+  if (combo.type === 'jokerBomb') return 12;
   if (combo.type === 'straightFlush') return 6;
   return combo.length <= 5 ? combo.length : combo.length + 1;
 }
 
-/** Why `play` does or doesn't beat `onTable`, for explanations. */
+/**
+ * Why `play` does or doesn't beat `onTable`, for explanations. A tie (same type and strength,
+ * or bombs of the same tier and strength) never beats and gives 'notHigher'.
+ */
 export function compare(play: Combo, onTable: Combo): { beats: boolean; reason: BeatReason } {
   const playBomb = isBomb(play.type);
   const tableBomb = isBomb(onTable.type);
@@ -211,9 +233,8 @@ export function compare(play: Combo, onTable: Combo): { beats: boolean; reason: 
   if (!playBomb && tableBomb) return { beats: false, reason: 'nonBombCannotBeatBomb' };
   if (playBomb) {
     const bigger = bombTier(play) - bombTier(onTable) || play.strength - onTable.strength;
-    return bigger > 0
-      ? { beats: true, reason: 'biggerBomb' }
-      : { beats: false, reason: 'smallerBomb' };
+    if (bigger > 0) return { beats: true, reason: 'biggerBomb' };
+    return { beats: false, reason: bigger < 0 ? 'smallerBomb' : 'notHigher' };
   }
   if (play.type !== onTable.type) return { beats: false, reason: 'differentType' };
   if (play.length !== onTable.length) return { beats: false, reason: 'differentLength' };

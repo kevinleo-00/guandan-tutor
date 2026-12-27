@@ -65,6 +65,7 @@ status: blocked | ready | in-progress | merged | failed
   - The error boundary wraps `LocaleProvider` in `main.tsx`; `App.tsx` renders only `<Layout><Page/></Layout>`.
   - SPEC wording: `zh` if the first `navigator.languages` entry starts with `zh`.
 - 2026-12-27: Touch targets: buttons and `.btn` are 44px everywhere; links get 44px only inside `<nav>` or with the `tap-target` class, so links in running text stay inline.
+- 2026-12-27: Content checking scope (ticket 02 review): `src/content/examples.test.ts` machine-checks only the `combo` labels on `cards` blocks (and that quiz card codes are valid). Claims inside quizzes about which play beats which are not machine-checked and still need human review.
 
 ## Theme contrast (WCAG AA, ticket 01)
 

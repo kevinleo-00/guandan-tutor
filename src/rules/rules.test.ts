@@ -12,6 +12,7 @@ import {
   type Combo,
   type ComboType,
 } from '.';
+import { TYPE_ORDER } from './typeOrder';
 
 const ALL_TYPES: Record<ComboType, true> = {
   single: true,
@@ -331,10 +332,25 @@ describe('bombs (RULES.md: Bombs)', () => {
         const a = combos[i]!;
         const b = combos[j]!;
         const want: { beats: boolean; reason: BeatReason } =
-          i > j ? { beats: true, reason: 'biggerBomb' } : { beats: false, reason: 'smallerBomb' };
+          i > j
+            ? { beats: true, reason: 'biggerBomb' }
+            : i < j
+              ? { beats: false, reason: 'smallerBomb' }
+              : { beats: false, reason: 'notHigher' };
         expect(compare(a.c, b.c), `${a.name} vs ${b.name}`).toEqual(want);
       }
     }
+  });
+
+  it.each<[string, CardCode[], CardCode[]]>([
+    ['4-card bombs of 3s', ['S3', 'D3', 'C3', 'H3'], ['S3', 'D3', 'C3', 'C3']],
+    ['8-high straight flushes', ['S4', 'S5', 'S6', 'S7', 'S8'], ['D4', 'D5', 'D6', 'D7', 'D8']],
+    ['joker bombs', ['LJ', 'LJ', 'BJ', 'BJ'], ['BJ', 'LJ', 'BJ', 'LJ']],
+  ])('equal bombs do not beat each other, reason notHigher (%s)', (_name, play, onTable) => {
+    expect(compare(only(play, '2'), only(onTable, '2'))).toEqual({
+      beats: false,
+      reason: 'notHigher',
+    });
   });
 
   it.each<[ComboType, boolean]>([
@@ -398,6 +414,49 @@ describe('wild cards in combinations (RULES.md: Wild cards in combinations)', ()
     ['joker pair in a full house', ['S3', 'D3', 'C3', 'LJ', 'H7']],
   ])('a wild card never stands in for a joker (%s)', (_name, cards) => {
     expect(types(cards, level)).toEqual([]);
+  });
+
+  const readingKeys = (cards: readonly CardCode[], lvl: Rank) =>
+    classify(cards, lvl).map((c) => `${c.type}:${c.strength}`);
+
+  it('reads a lone wild card as 13 singles, the level card first', () => {
+    const singles = classify(['H7'], level);
+    expect(singles).toHaveLength(13);
+    expect(singles.every((c) => c.type === 'single')).toBe(true);
+    expect(new Set(singles.map((c) => c.strength)).size).toBe(13);
+    expect(singles[0]!.strength).toBe(cardStrength('S7', level));
+  });
+
+  it('makes a tube or a plate from two wild cards', () => {
+    expect(readingKeys(['S3', 'D3', 'S4', 'D4', 'H7', 'H7'], level)).toEqual([
+      'tube:5',
+      'tube:4',
+      'plate:4',
+    ]);
+  });
+
+  it('plays a wild card as itself in a hearts straight flush', () => {
+    expect(readingKeys(['H5', 'H6', 'H7', 'H8', 'H9'], level)).toEqual([
+      'straight:9',
+      'straightFlush:9',
+    ]);
+  });
+
+  it('orders readings by type, not strength: bombs come after non-bombs', () => {
+    const fives = cardStrength('S5', level);
+    expect(readingKeys(['S5', 'D5', 'C5', 'H7', 'H7'], level)).toEqual([
+      `fullHouse:${fives}`,
+      `bomb:${fives}`,
+    ]);
+    const run = classify(['S3', 'S4', 'S5', 'S6', 'H7'], level);
+    expect(run.map((c) => `${c.type}:${c.strength}`)).toEqual([
+      'straight:7',
+      'straight:6',
+      'straightFlush:7',
+      'straightFlush:6',
+    ]);
+    // So [0] is not the strongest reading.
+    expect(beats(run[2]!, run[0]!)).toBe(true);
   });
 
   it('makes wild-card bombs up to 10 cards, never 11', () => {
@@ -480,6 +539,24 @@ describe('wild cards in combinations (RULES.md: Wild cards in combinations)', ()
       classify(hand, level);
       expect(performance.now() - start).toBeLessThan(50);
     }
+  });
+});
+
+describe('sequences at level A', () => {
+  it.each<[CardCode[], number]>([
+    [['S10', 'DJ', 'CQ', 'SK', 'DA'], 14],
+    [['SA', 'D2', 'C3', 'S4', 'D5'], 5],
+  ])('%j is a straight with strength %i', (cards, strength) => {
+    expect(only(cards, 'A')).toMatchObject({ type: 'straight', strength });
+  });
+});
+
+describe('reading order', () => {
+  it('lists every ComboType exactly once, non-bombs before bombs', () => {
+    expect([...TYPE_ORDER].sort()).toEqual(Object.keys(ALL_TYPES).sort());
+    expect(new Set(TYPE_ORDER).size).toBe(TYPE_ORDER.length);
+    const firstBomb = TYPE_ORDER.findIndex(isBomb);
+    expect(TYPE_ORDER.slice(firstBomb).every(isBomb)).toBe(true);
   });
 });
 
