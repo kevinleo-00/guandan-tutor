@@ -1,0 +1,9 @@
+dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+package-lock.json
+CHANGELOG.md
+# Approved design docs are tracked by content hash; never reformat them.
+docs/
