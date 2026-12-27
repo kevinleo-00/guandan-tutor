@@ -5,7 +5,7 @@ export const lesson: Lesson = {
   title: { en: 'Finishing and levels', zh: '名次与升级' },
   summary: {
     en: 'How the finishing order of a deal moves your team up the levels.',
-    zh: '一局的出完顺序如何让你的队伍升级。',
+    zh: '一局里谁先出完，决定你们队能升几级。',
   },
   blocks: [
     {
@@ -18,7 +18,7 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'A deal (一局) ends as soon as only one player still holds cards, or as soon as both players of one team are out. If you go first and your partner goes second, the deal stops right there.',
+        en: 'A deal (一局) ends as soon as only one player still holds cards, or as soon as both players of one team are out. If you go first and your partner goes second, the deal stops right there and the other two players do not play on.',
         zh: '只剩一个人手里还有牌，或者同一队的两个人都出完了，这一局就结束了。比如你头游、搭档二游，这局当场结束，另外两个人不用再打。',
       },
     },
@@ -77,6 +77,13 @@ export const lesson: Lesson = {
       },
     },
     {
+      kind: 'text',
+      text: {
+        en: 'Reaching A does not win the match yet. You still have to get past A (过A), which lesson 9 explains.',
+        zh: '不过，打到A还不算赢，还得过A才行，第9课会讲怎么过。',
+      },
+    },
+    {
       kind: 'tip',
       text: {
         en: 'Going out first is not enough on its own. Help your partner get out early too: that is the difference between +1 and +3.',
@@ -131,7 +138,7 @@ export const lesson: Lesson = {
       answer: 1,
       explanation: {
         en: 'The next deal is always played at the level of the team that won the last one. They moved from 4 to 5, so the next deal is played at 5.',
-        zh: '下一局永远打上一局赢家的级。对方从4升到了5，所以下一局打5。',
+        zh: '下一局总是打上一局赢家的级。对方从4升到了5，所以下一局打5。',
       },
     },
   ],

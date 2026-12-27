@@ -4,15 +4,15 @@ export const lesson: Lesson = {
   id: 'tribute',
   title: { en: 'Tribute', zh: '进贡' },
   summary: {
-    en: 'From the second deal on, the losers give tribute and get a card back.',
-    zh: '从第二局开始，输的一方要进贡，赢的一方要还贡。',
+    en: 'From the second deal on, the last-place player pays tribute and gets a card back.',
+    zh: '从第二局开始，上一局的末游要进贡，收贡的人再还一张牌。',
   },
   blocks: [
     {
       kind: 'text',
       text: {
-        en: 'There is no tribute in the first deal: a randomly chosen player leads. From the second deal on, after the cards are dealt and before anyone plays, the losers of the last deal pay tribute (进贡).',
-        zh: '第一局不进贡，随机选一个人首出。从第二局开始，发完牌、还没出牌之前，上一局的输家要先进贡。',
+        en: 'There is no tribute in the first deal: a randomly chosen player leads. From the second deal on, after the cards are dealt and before anyone plays, the player who was last (末游) in the last deal pays tribute (进贡). In a double tribute, their partner pays too.',
+        zh: '第一局不进贡，随机选一个人首出。从第二局开始，发完牌、还没出牌之前，上一局的末游要先进贡；如果是双下，末游的搭档也要一起进贡。',
       },
     },
     {
@@ -22,8 +22,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'The player who was last (末游) in the last deal gives their single strongest card to the player who was first out (头游). Wild cards (逢人配) are never given as tribute, so if your strongest card is a hearts level card, you give your next strongest instead.',
-        zh: '上一局的末游把手里最大的一张牌交给上一局的头游。逢人配（红桃级牌）永远不用来进贡：如果你最大的牌是红桃级牌，就交下一张最大的。',
+        en: 'The last-place player gives their single strongest card to the player who was first out (头游). Wild cards (逢人配) are never given as tribute, so if your strongest card is a hearts level card, you give your next strongest instead.',
+        zh: '上一局的末游把手里最大的一张牌交给上一局的头游。逢人配（红桃级牌）不能拿来进贡：如果你最大的牌是红桃级牌，就交下一张最大的。',
       },
     },
     {
@@ -54,7 +54,7 @@ export const lesson: Lesson = {
       kind: 'text',
       text: {
         en: 'Every player who receives a tribute gives one card back to the player who paid them. This return tribute (还贡) must be a card of rank 10 or lower.',
-        zh: '收到贡牌的人，要回一张牌给向自己进贡的那个人，这叫还贡。还的牌点数必须是10或者更小。',
+        zh: '收到贡牌的人要还给进贡的人一张牌，这叫还贡。还的牌点数必须是10或者更小。',
       },
     },
     {
@@ -155,7 +155,7 @@ export const lesson: Lesson = {
       answer: 0,
       explanation: {
         en: 'Together they hold both big jokers, so they resist tribute (抗贡). With no tribute paid, the first-out player of the last deal leads.',
-        zh: '他们俩加起来有两张大王，可以抗贡。不进贡的话，就由上一局的头游首出。',
+        zh: '两个人加起来有两张大王，可以抗贡。不进贡的话，就由上一局的头游首出。',
       },
     },
   ],
