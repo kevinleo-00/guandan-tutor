@@ -6,7 +6,7 @@
 
 **Design sections:** Interfaces and data models (practice drill, rules engine); State ownership and invariants (drill session); Testing strategy.
 
-**Write scope:** `src/features/practice/**`, `src/pages/PracticePage.tsx` (+ css module, + `PracticePage.test.tsx`), `e2e/practice.spec.ts`
+**Write scope:** `src/features/practice/**`, `src/pages/PracticePage.tsx` (+ `PracticePage.test.tsx`), `e2e/practice.spec.ts`
 
 **Verify:**
 - `npm run typecheck && npm test -- src/features/practice src/pages/PracticePage && npm run build && npx playwright test e2e/practice.spec.ts`
@@ -15,7 +15,7 @@
 
 - [ ] `generateQuestion(rng)` per DESIGN.md. Over many seeded runs, both answers are common (each at least 30%), and bombs, wild cards, different-type and different-length cases all appear. Every generated `onTable` and `play` is a valid `classify` reading of its cards. `answer` and `reason` always come from `compare`.
 - [ ] Page: level badge ("Level: 7" / "本局级牌：7"), two labelled `<CardRow>`s with `level`, Yes/No buttons, then feedback with combo names (`comboName`), a localized `BeatReason` sentence, and "Next question" / "下一题". Score shown as "3 / 5".
-- [ ] Feedback shows Dandan `cheer` or `oops` with encouraging copy; a streak of 5 correct answers in a row shows a small celebration (no animation under reduced motion).
+- [ ] Built from daisyUI components (`badge` for the level, `btn` for Yes/No, `alert` for feedback, `stat` for the score). Feedback shows Mimi `cheer` or `oops` with encouraging copy; a streak of 5 correct answers in a row calls `celebrate()` (no animation under reduced motion).
 - [ ] A short intro line links to the combinations and bombs lessons.
 - [ ] Keyboard accessible; feedback announced with `aria-live`.
 - [ ] Every `BeatReason` has a bilingual sentence in `src/features/practice/strings.ts`.

@@ -8,30 +8,38 @@ Status: waiting for owner approval. No production code until this exact file is 
 
 - Teach a complete beginner the full rules of Guandan through about 9 short lessons, a "can it beat?" practice drill and a glossary.
 - Full Simplified Chinese and English support: a language switch on every page, every UI string and every piece of content translated, the choice remembered, `<html lang>` kept in sync.
-- Keep it simple: static site, no backend, few dependencies, one obvious way to do each thing.
+- Keep it simple: static site, no backend, a few well-known dependencies instead of home-made UI, one obvious way to do each thing.
 - Correctness: lessons and drill must agree with RULES.md. This is enforced by tests, not by review alone.
 - Cute, friendly look (owner request): see "Visual style" below.
 - Phone first: loads fast on a mid-range phone over 4G and is comfortable to use one-handed. See "Phone loading budget" below.
 - Non-functional: works on a 360px phone and on desktop; keyboard accessible; latest two versions of evergreen browsers (iOS Safari and Android Chrome included).
 
-### Visual style (cute)
+### Visual style (cute), built from open-source parts
 
-The app should feel warm, playful and unintimidating, like a friendly tutor rather than a rules manual.
+The app should feel warm, playful and unintimidating, like a friendly tutor rather than a rules manual. We don't build our own UI kit: the look comes from three small, permissively licensed open-source libraries, and we only customize their settings.
 
-- **Mascot: 蛋蛋 / Dandan**, a small round egg character (a nod to 掼蛋, "throwing eggs"). It is drawn as an original inline SVG with 4 expressions: `happy`, `thinking`, `cheer` (correct answer, lesson complete) and `oops` (wrong answer, not-found page). It appears on the home page, as a small guide next to tips, in quiz and drill feedback, and on the not-found page. No external image files.
-- **Palette:** soft pastel tokens (cream background, peach, mint, sky-blue and lavender accents). Team colors are pastel peach and mint. Card reds and blacks stay clearly readable, and all text meets WCAG AA contrast.
-- **Shapes:** generous rounded corners (cards 10px, panels and buttons 16px+), soft shadows, pill-shaped buttons, chunky friendly headings.
-- **Motion:** small, quick delights: a card lifts slightly on hover or press, Dandan bounces on a correct answer, a little confetti burst when a lesson's quizzes are all correct. Everything is CSS-only, and all motion is off under `prefers-reduced-motion`.
-- **Copy tone:** encouraging and short in both languages ("Nice! 🎉" / "答对啦！🎉", "Almost - here's why" / "差一点～看看为什么"). Emoji are used sparingly as decoration, never as the only carrier of meaning.
+| Need | Library (license) | Why it fits | Cost on the phone |
+| --- | --- | --- | --- |
+| Components and theme: buttons, nav bar, language toggle, alerts for tips, radio quizzes, badges, progress bar, chat bubbles, toasts | **daisyUI 5** on **Tailwind CSS 4** (both MIT) | Ships ready-made pastel, rounded themes ("cupcake" is the base); components are plain CSS classes, so any React markup can use them | Zero JS at runtime; Tailwind keeps only the classes we use (a few KB of CSS) |
+| Mascot | **react-kawaii** (MIT), the `Cat` character | Cute SVG characters with built-in moods (`happy`, `blissful`, `excited`, `lovestruck`, `sad`, `shocked`, `ko`), color and size props | Pure SVG React components; only the one character we import is bundled |
+| Celebration effect | **canvas-confetti** (ISC) | One-line confetti burst; has a built-in reduced-motion switch | About 4 KB gzipped, loaded only when a celebration fires |
+
+How we use them:
+
+- **Theme:** one custom daisyUI theme named `guandan`, based on `cupcake`: cream background, peach and mint team colors, sky-blue and lavender accents, large corner radii, pill-shaped buttons. It is defined once in `src/styles/global.css` with daisyUI's theme variables. All text and background pairs meet WCAG AA.
+- **Mascot: 咪咪 / Mimi**, the react-kawaii `Cat` in a pastel color. We wrap it in one `<Mascot>` component that maps our 4 moods to kawaii moods: `happy` → `happy`, `calm` → `blissful` (tips), `cheer` → `excited` (correct answer, lesson complete), `oops` → `sad` (wrong answer, not-found page). Mimi appears on the home page, next to tips (inside a daisyUI chat bubble), in quiz and drill feedback, and on the not-found page. Swapping the character later touches only that wrapper.
+- **Motion:** daisyUI's built-in transitions, a slight card lift on hover or press, Mimi bouncing on a correct answer, and a confetti burst when every quiz in a lesson is right. All motion is off under `prefers-reduced-motion` (Tailwind `motion-safe:` variants, confetti `disableForReducedMotion`).
+- **Copy tone:** encouraging and short in both languages ("Nice! 🎉" / "答对啦！🎉", "Almost - here's why" / "差一点～看看为什么"). Emoji are decoration only, never the only carrier of meaning.
 - **Fonts:** system fonts only (see the budget below). Latin text uses the system rounded face where available (`ui-rounded`, SF Pro Rounded), with normal sans-serif as the fallback.
+- **Playing cards stay our own small component**, styled with daisyUI and Tailwind classes. We checked open-source card decks: the permissive ones (for example `@letele/playing-cards`, CC0) are realistic print-style artwork of about 560 KB that doesn't match the cute look. They also have no way to mark Guandan's level cards and wild cards. A card here is only a rank, a suit symbol and a badge, about 50 lines on top of daisyUI.
 
 ### Phone loading budget
 
 Yes, it loads easily on a phone. The app is a few small static files with no server round trips after the first load, and the following budget is enforced:
 
-- JavaScript under **150 KB gzipped** in total (React and react-dom are about 60 KB of that; all lesson text is small). CSS under 20 KB gzipped. Initial page weight under 250 KB in total.
+- JavaScript under **150 KB gzipped** in total (React and react-dom are about 60 KB of that; all lesson text is small). CSS under 30 KB gzipped (daisyUI themes and components included). Initial page weight under 250 KB in total.
 - **No web fonts.** Chinese web fonts are several MB, so system fonts are mandatory (PingFang SC on iPhone, Noto Sans CJK or the vendor font on Android).
-- **No image files:** cards are HTML and CSS, the mascot and diagrams are inline SVG.
+- **No image files:** cards are HTML and CSS, the mascot (react-kawaii) and diagrams are inline SVG.
 - The `<meta name="viewport">` is set, touch targets are at least 44x44 px, and layouts are designed for 360px width first.
 - Target Lighthouse mobile scores of at least 90 for Performance and Accessibility on the production build.
 - After the first load everything runs locally, so moving between lessons is instant even on a weak connection.
@@ -74,8 +82,9 @@ flowchart TD
 index.html, package.json, vite.config.ts, tsconfig*.json, eslint.config.js,
 .prettierrc.json, playwright.config.ts, .github/workflows/ci.yml   tooling
 src/main.tsx                     mounts <LocaleProvider><App/></LocaleProvider>
-src/styles/tokens.css, global.css design tokens (pastel colors, radii, shadows, motion, font stacks), resets
-src/components/mascot/           <Mascot expression>: inline SVG Dandan
+src/styles/global.css            Tailwind + daisyUI import, the custom `guandan` daisyUI theme, font stacks
+src/components/mascot/           <Mascot mood>: wrapper around the react-kawaii Cat (Mimi)
+src/components/celebrate.ts      celebrate(): lazy-loads canvas-confetti, respects reduced motion
 src/app/App.tsx, router.ts, routes.ts   hash router + route table
 src/app/Layout.tsx (+ .module.css, strings.ts)   header, nav, language switch
 src/i18n/                        Locale, Localized, LocaleProvider, useLocale, detection
@@ -91,6 +100,8 @@ src/features/practice/           drill generator + grading
 src/pages/*.tsx                  one file per page
 e2e/*.spec.ts                    Playwright
 ```
+
+Styling is Tailwind utility classes plus daisyUI component classes written directly in JSX. There are no CSS modules and no hand-written component CSS except the card face.
 
 Feature-local UI strings live in a `strings.ts` next to the component that uses them, typed as `Localized`. There is no global string catalog, which keeps parallel tickets from editing one hotspot file.
 
@@ -125,7 +136,8 @@ The language is not part of the URL: switching re-renders the same route.
 1. **Content site (Astro) with Markdown per language plus interactive islands.** Good for prose and SEO. It lost because nearly every page needs the same interactive pieces (cards, quizzes, switch). Also, per-language Markdown duplicates the card examples and quiz answers across two files, so they can drift apart, and a missing translation isn't a type error. See ADR 0002.
 2. **react-i18next with per-locale JSON catalogs.** This is the industry default. It lost because key-based catalogs fail silently at runtime (falling back to the key or the other language) and would need extra tooling just to match what the `Localized` type gives for free. It would also be our largest dependency.
 3. **A playable game against bots instead of a drill.** It would be the most engaging, but it needs a turn engine, bot logic, tribute flow and a much larger UI, roughly 3 to 5 times the work. It is out of scope for v1. The rules engine is designed so a game could later reuse `classify` and `beats`.
-4. **No rules engine, hand-authored quizzes only.** Simpler, but nothing would check that lesson examples are right, and there would be no endless practice. The engine is small (pure functions), and it is the safety net that keeps the content correct.
+4. **Other UI kits for the cute style.** Mantine and Chakra UI are full React component libraries, but their default look is neutral rather than cute, theming them to be cute is real work, and they add tens of KB of JS. NES.css and similar kits are cute but retro pixel-art, which doesn't suit a card tutor. Hand-written CSS was rejected by the owner ("we don't want to reinvent our own"). daisyUI gives a pastel theme out of the box at zero JS cost.
+5. **No rules engine, hand-authored quizzes only.** Simpler, but nothing would check that lesson examples are right, and there would be no endless practice. The engine is small (pure functions), and it is the safety net that keeps the content correct.
 
 ## Interfaces and data models
 
@@ -233,9 +245,12 @@ Text is plain strings. There is no Markdown or HTML in content, so there is no i
 ### Mascot (`src/components/mascot/`)
 
 ```ts
-export type MascotExpression = 'happy' | 'thinking' | 'cheer' | 'oops';
-export function Mascot(props: { expression: MascotExpression; size?: number; label?: Localized }): JSX.Element;
+export type MascotMood = 'happy' | 'calm' | 'cheer' | 'oops';   // mapped to react-kawaii moods
+export function Mascot(props: { mood: MascotMood; size?: number; label?: Localized }): JSX.Element;
 // decorative (aria-hidden) unless `label` is given
+
+// src/components/celebrate.ts
+export function celebrate(): void;   // dynamic import('canvas-confetti'); no-op under prefers-reduced-motion
 ```
 
 ### Router (`src/app/router.ts`)
@@ -316,5 +331,5 @@ A first release, so there is nothing to migrate. `npm run build` produces a stat
 2. **Ruleset:** standard rules as written in RULES.md. A native player should skim it before content tickets start.
 3. **Default language:** follow the browser (Chinese browsers get Chinese, everyone else English), remember the user's choice.
 4. **No saved progress or accounts** in v1.
-5. **Stack:** static Vite + React + TypeScript SPA, no i18n library, hand-drawn CSS cards.
-6. **Look (from owner review):** cute pastel style with an egg mascot named 蛋蛋 / Dandan. Changing the mascot or palette later only touches design tokens and one component.
+5. **Stack:** static Vite + React + TypeScript SPA, no i18n library.
+6. **Look (from owner review):** cute pastel style from open-source parts: daisyUI 5 (custom theme based on `cupcake`), the react-kawaii `Cat` as mascot 咪咪 / Mimi, and canvas-confetti (ADR 0003). Playing cards remain a small in-house component because no open-source deck fits the cute style, the phone budget and Guandan's wild-card marker.

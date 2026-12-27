@@ -6,7 +6,7 @@
 
 **Design sections:** Proposed architecture (routes); Interfaces and data models (i18n, router, content registry); Failure handling and recovery (unknown route); Testing strategy (UI, e2e).
 
-**Write scope:** `src/app/Layout.tsx`, `src/app/Layout.module.css`, `src/app/LanguageSwitch.tsx` (+ css module), `src/app/strings.ts`, `src/pages/HomePage.tsx` (+ css module), `src/pages/NotFoundPage.tsx` (+ css module), `src/app/Layout.test.tsx`, `src/app/LanguageSwitch.test.tsx`, `src/pages/HomePage.test.tsx`, `src/pages/NotFoundPage.test.tsx`, `e2e/shell.spec.ts`
+**Write scope:** `src/app/Layout.tsx`, `src/app/LanguageSwitch.tsx`, `src/app/strings.ts`, `src/pages/HomePage.tsx`, `src/pages/NotFoundPage.tsx`, `src/app/Layout.test.tsx`, `src/app/LanguageSwitch.test.tsx`, `src/pages/HomePage.test.tsx`, `src/pages/NotFoundPage.test.tsx`, `e2e/shell.spec.ts`
 
 **Verify:**
 - `npm run typecheck && npm test -- src/app src/pages/HomePage src/pages/NotFoundPage && npm run build && npx playwright test e2e/shell.spec.ts`
@@ -16,8 +16,8 @@
 - [ ] Header: app name (Guandan Tutor / 掼蛋入门) links home. Nav links use `href(...)`, and the current section is marked with `aria-current`. On a 360px screen everything fits without horizontal scroll.
 - [ ] Language switch: a two-option control labelled in its own language (中文 / English) that shows which is active, works with the keyboard, and calls `setLocale`. Switching keeps the current route and scroll position.
 - [ ] Each page sets `document.title` in the current locale (the shell provides the suffix "Guandan Tutor" / "掼蛋入门").
-- [ ] Home page: Dandan (`happy`) greets the learner next to the pitch sentence, "Start learning" / "开始学习" linking to the first lesson, and a numbered list of all `LESSONS` with title and summary linking to each lesson.
-- [ ] Not-found page: Dandan (`oops`), a short friendly message and a link home, in both languages.
-- [ ] Cute style per DESIGN.md "Visual style": pastel header, pill-shaped nav and language switch, encouraging copy. Works one-handed on a 360px screen with 44px touch targets.
+- [ ] Home page: Mimi (`<Mascot mood="happy">`) greets the learner next to the pitch sentence, "Start learning" / "开始学习" linking to the first lesson, and a numbered list of all `LESSONS` with title and summary linking to each lesson.
+- [ ] Not-found page: Mimi (`oops`), a short friendly message and a link home, in both languages.
+- [ ] Cute style per DESIGN.md "Visual style": daisyUI `navbar` header, `join` of `btn`s for the language switch, `hero` for the home intro, `list` or `steps` for the lesson list, encouraging copy. No custom component CSS. Works one-handed on a 360px screen with 44px touch targets.
 - [ ] Component tests: switching locale re-renders the home page text, persists to `localStorage`, and updates `<html lang>`. The nav marks the active section.
 - [ ] `e2e/shell.spec.ts`: on a 360px and a 1280px viewport, switch to the other language, reload, and confirm the choice persisted. A browser with `zh-CN` locale and no stored choice opens in Chinese; `en-US` opens in English.

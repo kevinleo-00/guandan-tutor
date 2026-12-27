@@ -74,8 +74,8 @@ General
 - Modules: an i18n core (locale state, detection, persistence, resolving `Localized`); a card model (card codes, parsing, localized card names); a pure **rules engine** (classify a set of cards into all valid combinations at a level, decide whether one combination beats another); card UI components; a lesson renderer for a small set of content block kinds; a practice drill; and pages plus app shell.
 - Lesson content is typed data: a lesson is an id, title, summary and an ordered list of blocks (`text`, `heading`, `list`, `tip`, `cards`, `seating`, `quiz`). The lesson list and order are fixed in one registry.
 - The rules engine implements [RULES.md](./RULES.md) exactly, and the lesson card examples are tested against it.
-- Cards are drawn with HTML and CSS (rank, suit symbol, red or black). There are no image assets, so licensing is not an issue.
-- Cute pastel visual style with an original egg mascot (蛋蛋 / Dandan) drawn as inline SVG.
+- Cute pastel visual style from open-source libraries rather than a home-made UI kit: daisyUI 5 on Tailwind CSS 4 for components and theme, react-kawaii for the mascot (the `Cat`, named 咪咪 / Mimi), canvas-confetti for celebrations. All are MIT or ISC licensed.
+- Cards are a small in-house component (rank, suit symbol, red or black, wild-card badge) styled with daisyUI, because no open-source deck fits the cute style, the phone budget and Guandan's wild-card marker.
 - Phone-first loading budget: under 150 KB gzipped JS, no web fonts, no image files, checked automatically on every build.
 - No progress tracking, accounts, analytics or sound in v1.
 

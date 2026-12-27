@@ -1,6 +1,6 @@
 # 03: Card components - draw cards in both languages
 
-**What to build:** Reusable `<Card>` and `<CardRow>` components that draw playing cards with HTML and CSS: rank, suit symbol, red for hearts and diamonds, distinct small and big jokers, and a clear wild-card marker when a level is given. Screen readers hear the localized card name. Lessons, quizzes and the practice drill all use these.
+**What to build:** Reusable `<Card>` and `<CardRow>` components that draw playing cards with HTML plus Tailwind and daisyUI classes: rank, suit symbol, red for hearts and diamonds, distinct small and big jokers, and a clear wild-card marker when a level is given. Screen readers hear the localized card name. Lessons, quizzes and the practice drill all use these.
 
 **Blocked by:** 01
 
@@ -17,4 +17,4 @@
 - [ ] Accessible: each card has `role="img"` and an `aria-label` from `cardName` in the current locale, with ", wild card" / "，逢人配" appended for a wild card. Suit colors are not the only signal (the symbol is always shown).
 - [ ] `<CardRow cards level? caption? overlap?>` lays out cards in a row that wraps or overlaps so 10 cards fit a 360px-wide screen without horizontal scroll. The optional caption sits under the row.
 - [ ] Component tests: labels switch with locale; wild-card badge and label only for hearts of the level rank; jokers render their labels.
-- [ ] Cute style per DESIGN.md "Visual style": rounded corners, soft shadow, a slight lift on hover or press (none under reduced motion). Suit colors stay high contrast. Uses design tokens from `src/styles/tokens.css`; styles in a CSS module.
+- [ ] Cute style per DESIGN.md "Visual style": rounded corners, soft shadow, a slight lift on hover or press (none under reduced motion). Suit colors stay high contrast. Built with Tailwind utilities, daisyUI classes and theme colors (for example `badge` for the wild marker); a small CSS file only for the card face if utilities can't express it. No other UI library and no card image assets.

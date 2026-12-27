@@ -6,7 +6,7 @@
 
 **Design sections:** Interfaces and data models (content: GlossaryEntry); State ownership and invariants (content invariants).
 
-**Write scope:** `src/content/glossary.ts`, `src/pages/GlossaryPage.tsx` (+ css module, + `GlossaryPage.test.tsx`), `e2e/glossary.spec.ts`
+**Write scope:** `src/content/glossary.ts`, `src/pages/GlossaryPage.tsx` (+ `GlossaryPage.test.tsx`), `e2e/glossary.spec.ts`
 
 **Verify:**
 - `npm run typecheck && npm test -- src/content src/pages/GlossaryPage && npm run build && npx playwright test e2e/glossary.spec.ts`
@@ -14,6 +14,6 @@
 **Status:** ready-for-agent
 
 - [ ] `glossary.ts` contains every game term in the root GLOSSARY.md (skip the "App" section), grouped into its sections, with definitions written natively in both languages. Each entry sets its `group`; keep the content tests green.
-- [ ] The page shows each entry with both names always visible (in English mode "Wild card · 逢人配", in Chinese mode "逢人配 · Wild card") and the definition in the current locale. Section headings are localized.
+- [ ] The page shows each entry with both names always visible (in English mode "Wild card · 逢人配", in Chinese mode "逢人配 · Wild card") and the definition in the current locale. Section headings are localized. Built from daisyUI components (for example `list` or `card` rows), no custom CSS.
 - [ ] Component test: both orders, and every entry rendered.
 - [ ] `e2e/glossary.spec.ts`: open from the nav in both languages; no horizontal scroll at 360px.
