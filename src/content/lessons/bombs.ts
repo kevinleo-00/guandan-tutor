@@ -63,7 +63,7 @@ export const lesson: Lesson = {
       kind: 'text',
       text: {
         en: 'Why up to ten? Two decks hold only eight cards of each rank, but the two wild cards (逢人配, the hearts level cards) can join a bomb of any other rank. A wild card can also fill a gap in a straight flush.',
-        zh: '为什么最多十张？两副牌里每个点数只有八张，但两张逢人配（红心级牌）可以加进其他点数的炸弹。逢人配也能补同花顺里缺的那一张。',
+        zh: '为什么最多十张？两副牌里每个点数只有八张，但两张逢人配（红桃级牌）可以加进其他点数的炸弹。逢人配也能补同花顺里缺的那一张。',
       },
     },
     {

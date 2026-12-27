@@ -53,6 +53,10 @@ describe.each([
     expect(words).toBeLessThanOrEqual(800);
   });
 
+  it('calls hearts 红桃, never 红心', () => {
+    expect(JSON.stringify(lesson)).not.toContain('红心');
+  });
+
   it('has at least one tip', () => {
     expect(lesson.blocks.filter((b) => b.kind === 'tip').length).toBeGreaterThanOrEqual(1);
   });
