@@ -26,6 +26,21 @@ function englishTexts(block: Block): string[] {
   }
 }
 
+/** Every string of one language anywhere in the lesson (title, summary, blocks), card codes excluded. */
+function allText(lesson: Lesson, locale: 'en' | 'zh'): string {
+  const out: string[] = [];
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value !== null && typeof value === 'object') {
+      const record = value as Record<string, unknown>;
+      if (typeof record[locale] === 'string') out.push(record[locale]);
+      Object.values(record).forEach(walk);
+    }
+  };
+  walk(lesson);
+  return out.join('\n');
+}
+
 const bodyText = (lesson: Lesson) => lesson.blocks.flatMap(englishTexts);
 
 function wordCount(lesson: Lesson): number {
@@ -72,8 +87,21 @@ describe.each(BASICS.map((l) => [l.id, l] as const))('lesson %s', (_, lesson) =>
     expect(json).not.toMatch(/[\u2013\u2014]/);
   });
 
-  it('never uses SJ for the small joker', () => {
-    expect(bodyText(lesson).join(' ')).not.toMatch(/\bSJ\b/);
+  it('never uses SJ in its text, cards or quizzes (SJ is the jack of spades; the small joker is LJ)', () => {
+    expect(allText(lesson, 'en')).not.toMatch(/\bSJ\b/);
+    expect(allText(lesson, 'zh')).not.toMatch(/\bSJ\b/);
+    const shown = lesson.blocks.flatMap((b) =>
+      b.kind === 'cards' || b.kind === 'quiz' ? (b.cards ?? []) : [],
+    );
+    expect(shown).not.toContain('SJ');
+  });
+
+  it('calls hearts 红桃, never 红心', () => {
+    expect(allText(lesson, 'zh')).not.toMatch(/红心/);
+  });
+
+  it('never calls a deal a round or a level a score', () => {
+    expect(allText(lesson, 'en')).not.toMatch(/\bround\b|\bscore\b/i);
   });
 });
 
@@ -147,6 +175,23 @@ describe('lesson 1: table and teams', () => {
     expect(text).toMatch(/from 2 (all the way )?(up )?to A\b/);
   });
 
+  it('says winning at A needs the partner not to finish last, and points to lesson 9', () => {
+    const en = allText(tableAndTeams, 'en');
+    expect(en).toMatch(/without the partner finishing last/);
+    expect(en).toMatch(/lesson 9/i);
+    const zh = allText(tableAndTeams, 'zh');
+    expect(zh).toMatch(/末游/);
+    expect(zh).toMatch(/第9课/);
+  });
+
+  it('names 对家 in the English text too', () => {
+    expect(allText(tableAndTeams, 'en')).toMatch(/对家/);
+  });
+
+  it('says turns alternate between the teams', () => {
+    expect(bodyText(tableAndTeams).join('\n')).toMatch(/turns alternate between the teams/i);
+  });
+
   it('says partners sit opposite each other', () => {
     expect(bodyText(tableAndTeams).join('\n')).toMatch(/opposite/i);
   });
@@ -169,6 +214,24 @@ describe('lesson 2: cards and strength', () => {
     expect(cards).not.toContain('H2');
   });
 
+  it('says jokers have no rank in the 2-A order', () => {
+    expect(bodyText(cardsAndStrength).join('\n')).toMatch(
+      /every card except the jokers has a rank/i,
+    );
+    expect(allText(cardsAndStrength, 'zh')).toMatch(/除了大小王，每张牌都有点数/);
+  });
+
+  it('does not promise to explain why in its summary', () => {
+    expect(cardsAndStrength.summary.en).not.toMatch(/\bwhy\b/i);
+    expect(cardsAndStrength.summary.zh).not.toMatch(/为什么/);
+  });
+
+  it('uses 三档 for the three steps above the A', () => {
+    const zh = allText(cardsAndStrength, 'zh');
+    expect(zh).toMatch(/三档/);
+    expect(zh).not.toMatch(/三级台阶/);
+  });
+
   it('says suits do not matter and counts 108 cards', () => {
     const text = bodyText(cardsAndStrength).join('\n');
     expect(text).toMatch(/suits? (never|don't|do not) matter/i);
@@ -177,6 +240,27 @@ describe('lesson 2: cards and strength', () => {
 });
 
 describe('lesson 3: level and wild cards', () => {
+  it('is titled "Level cards and wild cards"', () => {
+    expect(levelAndWildCards.title.en).toBe('Level cards and wild cards');
+  });
+
+  it('says the level card can change from deal to deal, not on every deal', () => {
+    const { en, zh } = levelAndWildCards.summary;
+    expect(en).toMatch(/from deal to deal/);
+    expect(en).not.toMatch(/every deal/);
+    expect(zh).toMatch(/红桃/);
+    expect(zh).not.toMatch(/每一局都会变/);
+  });
+
+  it('names the hearts level cards by suit, not as "2 hearts level cards"', () => {
+    expect(allText(levelAndWildCards, 'en')).not.toMatch(/\b2 hearts level cards\b/);
+  });
+
+  it('points ahead: level cards keep their normal place in straights', () => {
+    expect(bodyText(levelAndWildCards).join('\n')).toMatch(/straight/i);
+    expect(allText(levelAndWildCards, 'zh')).toMatch(/顺子/);
+  });
+
   it('shows the strength order at level 7, with 7s above A', () => {
     expect(
       containsRun(strengthRows(levelAndWildCards, '7'), [

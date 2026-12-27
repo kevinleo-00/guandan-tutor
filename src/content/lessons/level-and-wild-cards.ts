@@ -2,10 +2,10 @@ import type { Lesson } from '../types';
 
 export const lesson: Lesson = {
   id: 'level-and-wild-cards',
-  title: { en: 'Levels and wild cards', zh: '级牌与逢人配' },
+  title: { en: 'Level cards and wild cards', zh: '级牌与逢人配' },
   summary: {
-    en: 'The level card changes every deal, and the hearts level card is wild.',
-    zh: '级牌每一局都会变，红心级牌就是逢人配。',
+    en: 'The level card can change from deal to deal, and the hearts level cards are wild.',
+    zh: '级牌会随着每一局打的级变化，红桃级牌就是逢人配。',
   },
   blocks: [
     { kind: 'heading', text: { en: 'Which level is this deal?', zh: '这一局打几？' } },
@@ -29,7 +29,7 @@ export const lesson: Lesson = {
       level: '7',
       caption: {
         en: 'From 2 up to 10, with the 7 gone from its normal place.',
-        zh: '从2到10，中间的7不见了。',
+        zh: '从2到10，7不在原来的位置了。',
       },
     },
     {
@@ -38,22 +38,22 @@ export const lesson: Lesson = {
       level: '7',
       caption: {
         en: 'Then J, Q, K, A, the level card 7, the small joker (小王) and the big joker (大王).',
-        zh: '接着是J、Q、K、A、级牌7、小王，最大的是大王。',
+        zh: '接着是J、Q、K、A、级牌7、小王和大王。',
       },
     },
     {
       kind: 'text',
       text: {
-        en: 'Notice that at level 7 the 2 is back in its normal place as the weakest card.',
-        zh: '注意，打7的时候，2回到了原来的位置，又成了最小的牌。',
+        en: 'Notice that at level 7 the 2 is back in its normal place as the weakest card. (In straights the level card keeps its normal place. Lesson 4 shows how.)',
+        zh: '注意，打7的时候，2回到了原来的位置，又成了最小的牌。（在顺子这类连牌里，级牌还在原来的位置，第4课会讲。）',
       },
     },
     { kind: 'heading', text: { en: 'The wild card', zh: '逢人配' } },
     {
       kind: 'text',
       text: {
-        en: 'Of the 8 level cards, 2 are hearts. These two hearts level cards are wild cards (逢人配). A wild card can stand in for any card you need, except a joker. You can also play it as an ordinary level card.',
-        zh: '8张级牌里有2张是红桃，这两张红桃级牌就是逢人配。逢人配可以当作你需要的任何一张牌，唯独不能当大小王。它也可以当普通的级牌直接出。',
+        en: 'Of the 8 level cards, two are hearts. These two hearts level cards are wild cards (逢人配). A wild card can stand in for any card you need, except a joker. You can also play it as an ordinary level card.',
+        zh: '8张级牌里有两张是红桃，这两张红桃级牌就是逢人配。逢人配可以当作你需要的任何一张牌，唯独不能当大小王。它也可以当普通的级牌直接出。',
       },
     },
     {
@@ -93,7 +93,7 @@ export const lesson: Lesson = {
       combo: 'invalid',
       caption: {
         en: 'Not a pair: a wild card can never become a joker.',
-        zh: '这不是对子：逢人配永远变不成王。',
+        zh: '不是对子：逢人配永远变不成王。',
       },
     },
     {
@@ -129,8 +129,8 @@ export const lesson: Lesson = {
       ],
       answer: 0,
       explanation: {
-        en: 'Only the 2 hearts level cards are wild. The other six 10s are ordinary level cards, and jokers are never wild.',
-        zh: '只有两张红桃级牌是逢人配。另外六张10只是普通级牌，王永远不是逢人配。',
+        en: 'Only the two 10s of hearts are wild. The other six 10s are ordinary level cards, and jokers are never wild.',
+        zh: '只有两张红桃10是逢人配。另外六张10只是普通级牌，王永远不是逢人配。',
       },
     },
     {

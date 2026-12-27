@@ -4,8 +4,8 @@ export const lesson: Lesson = {
   id: 'cards-and-strength',
   title: { en: 'Cards and their strength', zh: '牌与大小' },
   summary: {
-    en: 'Guandan uses 108 cards. Learn which cards beat which, and why suits never matter.',
-    zh: '掼蛋用108张牌。学会哪张牌更大，以及为什么花色不分大小。',
+    en: 'Guandan uses 108 cards. Learn which cards beat which, and that suits never matter.',
+    zh: '掼蛋用108张牌。学会比牌的大小，并记住：花色不分大小。',
   },
   blocks: [
     { kind: 'heading', text: { en: '108 cards', zh: '108张牌' } },
@@ -20,8 +20,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'Every card has a rank (点数): its face value, from 2 to A. When you compare cards, only the rank counts. Here is the order from weakest to strongest when the deal is played at level 2, which is where every match starts:',
-        zh: '每张牌都有点数，也就是牌面上的2到A。比大小只看点数。下面是打2的时候（每场比赛都从打2开始）从小到大的顺序：',
+        en: 'Every card except the jokers has a rank (点数): its face value, from 2 to A. When you compare cards, the rank counts, never the suit. Here is the order from weakest to strongest when the deal is played at level 2, which is where every match starts:',
+        zh: '除了大小王，每张牌都有点数，也就是牌面上的2到A。比大小看点数，不看花色。下面是打2的时候（每场比赛都从打2开始）从小到大的顺序：',
       },
     },
     {
@@ -36,7 +36,7 @@ export const lesson: Lesson = {
       level: '2',
       caption: {
         en: 'Then J, Q, K, A, the 2, the small joker and, strongest of all, the big joker.',
-        zh: '接着是J、Q、K、A、2、小王，最大的是大王。',
+        zh: '接着是J、Q、K、A、2、小王，最后是全场最大的大王。',
       },
     },
     {
@@ -67,7 +67,7 @@ export const lesson: Lesson = {
       kind: 'tip',
       text: {
         en: 'Remember the three steps above the A: level card, small joker, big joker.',
-        zh: '记住A上面的三级台阶：级牌、小王、大王。',
+        zh: '记住A上面还有三档：级牌、小王、大王。',
       },
     },
     {
