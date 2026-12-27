@@ -1,15 +1,30 @@
 import { act, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider, type Locale } from '../i18n';
+import { LanguageSwitch } from './LanguageSwitch';
 import { Layout } from './Layout';
+import { useRoute } from './router';
+
+/** Like App: the page comes from the route, so a route change brings new children. */
+function TestApp() {
+  const route = useRoute();
+  return (
+    <Layout>
+      <main>
+        <h1>{route.name}</h1>
+        page body
+      </main>
+    </Layout>
+  );
+}
 
 function renderLayout(hash: string, locale: Locale = 'en') {
   window.location.hash = hash;
   return render(
     <LocaleProvider initial={locale}>
-      <Layout>
-        <main>page body</main>
-      </Layout>
+      <LanguageSwitch />
+      <TestApp />
     </LocaleProvider>,
   );
 }
@@ -75,8 +90,46 @@ describe('Layout', () => {
     expect(navLink('术语表')).toHaveAttribute('href', '#/glossary');
   });
 
+  it('on a route change scrolls to the top and focuses the page heading', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    renderLayout('#/');
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(document.body).toHaveFocus();
+
+    act(() => {
+      window.location.hash = '#/glossary';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('keeps scroll and focus when only the language changes', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    renderLayout('#/');
+    await userEvent.click(screen.getAllByRole('button', { name: '中文' })[0]!);
+    expect(screen.getByRole('link', { name: '掼蛋入门' })).toBeInTheDocument();
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveFocus();
+  });
+
+  it('has a localized skip link that focuses the page content', async () => {
+    renderLayout('#/practice');
+    const skip = screen.getByRole('link', { name: 'Skip to content' });
+    await userEvent.click(skip);
+    expect(window.location.hash).toBe('#/practice');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('labels the skip link in Chinese', () => {
+    renderLayout('#/', 'zh');
+    expect(screen.getByRole('link', { name: '跳到正文' })).toBeInTheDocument();
+  });
+
   it('has a language switch', () => {
     renderLayout('#/');
-    expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('banner')).getByRole('group', { name: 'Language' }),
+    ).toBeInTheDocument();
   });
 });

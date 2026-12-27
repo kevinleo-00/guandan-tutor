@@ -1,8 +1,15 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocale, type Localized } from '../i18n';
 import { LanguageSwitch } from './LanguageSwitch';
-import { href, useRoute, type Route } from './router';
-import { APP_NAME, NAV_GLOSSARY, NAV_LABEL, NAV_LESSONS, NAV_PRACTICE } from './strings';
+import { href, parseHash, useRoute, type Route } from './router';
+import {
+  APP_NAME,
+  NAV_GLOSSARY,
+  NAV_LABEL,
+  NAV_LESSONS,
+  NAV_PRACTICE,
+  SKIP_TO_CONTENT,
+} from './strings';
 
 type Section = 'lessons' | 'practice' | 'glossary';
 
@@ -27,12 +34,53 @@ function currentFor(section: Section, route: Route): 'page' | 'true' | undefined
   }
 }
 
-/** The header (app name, nav, language switch) above the current page. Pages render their own <main>. */
+const CONTENT_ID = 'page-content';
+
+/** Focuses the page's <h1> (made focusable with tabIndex -1), or the content wrapper if it has none. */
+function focusPage(content: HTMLElement | null) {
+  if (!content) return;
+  const heading = content.querySelector('h1');
+  const target = heading ?? content;
+  if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
+
+/**
+ * The skip link and header (app name, nav, language switch) above the current page, which sits
+ * in a focusable content wrapper. Pages render their own <main>. A route change scrolls to the
+ * top and moves focus to the new page; a language change does neither.
+ */
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useLocale();
   const route = useRoute();
+  const content = useRef<HTMLDivElement>(null);
+  const lastRouteKey = useRef(href(route));
+
+  // Keyed on `children`, not on this component's own `route`: Layout can see a new hash and
+  // re-render before App passes in the new page, and focus must land on the page that is
+  // mounted. New children with an unchanged route (a language change never brings new
+  // children) and the first mount keep the browser's own scroll and focus.
+  useEffect(() => {
+    const routeKey = href(parseHash(window.location.hash));
+    if (routeKey === lastRouteKey.current) return;
+    lastRouteKey.current = routeKey;
+    window.scrollTo(0, 0);
+    focusPage(content.current);
+  }, [children]);
+
   return (
     <div className="flex min-h-dvh flex-col">
+      <a
+        href={`#${CONTENT_ID}`}
+        onClick={(event) => {
+          // Hash routing: following the link would change the route, so focus the content instead.
+          event.preventDefault();
+          focusPage(content.current);
+        }}
+        className="btn btn-neutral sr-only z-20 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-4"
+      >
+        {t(SKIP_TO_CONTENT)}
+      </a>
       <header className="sticky top-0 z-10 bg-base-200 shadow-sm">
         <div className="navbar mx-auto max-w-content flex-wrap gap-x-2 gap-y-0 px-2 py-1">
           <a href={href({ name: 'home' })} className="btn btn-ghost px-3 text-lg font-bold">
@@ -64,7 +112,14 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      {children}
+      <div
+        id={CONTENT_ID}
+        ref={content}
+        tabIndex={-1}
+        className="flex flex-1 flex-col outline-none"
+      >
+        {children}
+      </div>
     </div>
   );
 }

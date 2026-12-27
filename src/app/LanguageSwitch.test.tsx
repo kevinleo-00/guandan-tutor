@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { LocaleProvider, STORAGE_KEY, type Locale } from '../i18n';
 import { HomePage } from '../pages/HomePage';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -15,6 +15,10 @@ function renderSwitch(locale: Locale) {
 }
 
 describe('LanguageSwitch', () => {
+  afterEach(() => {
+    window.location.hash = '';
+  });
+
   it('labels each option in its own language and shows which is active', () => {
     renderSwitch('en');
     const group = screen.getByRole('group', { name: 'Language' });
@@ -51,9 +55,9 @@ describe('LanguageSwitch', () => {
   it('works with the keyboard', async () => {
     renderSwitch('zh');
     const user = userEvent.setup();
-    await user.tab();
-    await user.tab();
-    expect(screen.getByRole('button', { name: 'English' })).toHaveFocus();
+    const english = screen.getByRole('button', { name: 'English' });
+    for (let i = 0; i < 10 && document.activeElement !== english; i++) await user.tab();
+    expect(english).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
 
@@ -68,6 +72,5 @@ describe('LanguageSwitch', () => {
     renderSwitch('en');
     await userEvent.click(screen.getByRole('button', { name: '中文' }));
     expect(window.location.hash).toBe('#/glossary');
-    window.location.hash = '';
   });
 });

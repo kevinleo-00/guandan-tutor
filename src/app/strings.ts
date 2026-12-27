@@ -9,3 +9,5 @@ export const NAV_PRACTICE: Localized = { en: 'Practice', zh: '练习' };
 export const NAV_GLOSSARY: Localized = { en: 'Glossary', zh: '术语表' };
 
 export const LANGUAGE_LABEL: Localized = { en: 'Language', zh: '语言' };
+
+export const SKIP_TO_CONTENT: Localized = { en: 'Skip to content', zh: '跳到正文' };

@@ -85,6 +85,28 @@ for (const viewport of VIEWPORTS) {
       );
     });
 
+    test('a route change scrolls to the top and focuses the new page', async ({ page }) => {
+      await page.goto('./');
+      await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+      expect(await page.evaluate<number>('window.scrollY')).toBeGreaterThan(0);
+
+      await page.getByRole('link', { name: /Winning the match/ }).click();
+      await expect(page).toHaveURL(/#\/lesson\/winning-the-match$/);
+      await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+      expect(await page.evaluate<number>('window.scrollY')).toBe(0);
+    });
+
+    test('a skip link moves keyboard focus to the page content', async ({ page }) => {
+      await page.goto('./#/practice');
+      await page.keyboard.press('Tab');
+      const skip = page.getByRole('link', { name: 'Skip to content' });
+      await expect(skip).toBeFocused();
+      await expect(skip).toBeInViewport();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/#\/practice$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Practice' })).toBeFocused();
+    });
+
     test('the nav reaches every section', async ({ page }) => {
       await page.goto('./');
       const nav = page.getByRole('navigation');

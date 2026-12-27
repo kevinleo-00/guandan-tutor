@@ -54,4 +54,11 @@ describe('HomePage', () => {
     await userEvent.click(screen.getByRole('button', { name: '中文' }));
     expect(document.title).toBe('从零学掼蛋 - 掼蛋入门');
   });
+
+  it('restores the bare app name when the page unmounts', () => {
+    const { unmount } = renderHome('zh');
+    expect(document.title).toBe('从零学掼蛋 - 掼蛋入门');
+    unmount();
+    expect(document.title).toBe('掼蛋入门');
+  });
 });
