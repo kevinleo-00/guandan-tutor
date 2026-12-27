@@ -20,3 +20,5 @@
 - [ ] All new UI strings live in `src/components/lesson/strings.ts` as `Localized` values.
 - [ ] Component tests use a fixture lesson containing every block kind, in both locales: quiz right and wrong paths, retry, invalid-card marker, prev/next at both ends.
 - [ ] `e2e/lesson.spec.ts`: open lesson 1 from the home page, go next to lesson 2, switch language mid-lesson and confirm the same lesson re-renders in the other language.
+- [ ] `document.title`: `LessonPage` (the lesson title) calls `useDocumentTitle(...)` from ticket 04 with a localized page title (ticket 04 owns the hook and the suffix).
+- [ ] Theme colors: `primary`, `secondary` and `accent` are background-only colors. Text uses the matching `*-content` color or `base-content` (contrast table in STATUS.md).

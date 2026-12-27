@@ -18,3 +18,5 @@
 - [ ] `<CardRow cards level? caption? overlap?>` lays out cards in a row that wraps or overlaps so 10 cards fit a 360px-wide screen without horizontal scroll. The optional caption sits under the row.
 - [ ] Component tests: labels switch with locale; wild-card badge and label only for hearts of the level rank; jokers render their labels.
 - [ ] Cute style per DESIGN.md "Visual style": rounded corners, soft shadow, a slight lift on hover or press (none under reduced motion). Suit colors stay high contrast. Built with Tailwind utilities, daisyUI classes and theme colors (for example `badge` for the wild marker); a small CSS file only for the card face if utilities can't express it. No other UI library and no card image assets.
+- [ ] Card codes: the small joker is `LJ` ("little joker") and the big joker `BJ`; `SJ` is the jack of spades (DESIGN.md amendment, 2026-12-27).
+- [ ] Theme colors: `primary`, `secondary` and `accent` are background-only colors. Text uses the matching `*-content` color or `base-content` (contrast table in STATUS.md).

@@ -20,3 +20,4 @@
 - [ ] Every claim matches RULES.md. Terms match GLOSSARY.md in both languages. In English text, a key term's Chinese name appears in parentheses on first use, for example "wild card (逢人配)".
 - [ ] Chinese text is written natively (natural 简体中文, not word-for-word translation). English is plain and beginner friendly. Titles and summaries from ticket 01 may be refined.
 - [ ] `content.test.ts` passes, and `examples.test.ts` passes if ticket 02 has merged.
+- [ ] Card codes: the small joker is `LJ` ("little joker") and the big joker `BJ`; `SJ` is the jack of spades (DESIGN.md amendment, 2026-12-27).

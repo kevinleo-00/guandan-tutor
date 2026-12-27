@@ -17,3 +17,5 @@
 - [ ] The page shows each entry with both names always visible (in English mode "Wild card · 逢人配", in Chinese mode "逢人配 · Wild card") and the definition in the current locale. Section headings are localized. Built from daisyUI components (for example `list` or `card` rows), no custom CSS.
 - [ ] Component test: both orders, and every entry rendered.
 - [ ] `e2e/glossary.spec.ts`: open from the nav in both languages; no horizontal scroll at 360px.
+- [ ] `document.title`: `GlossaryPage` calls `useDocumentTitle(...)` from ticket 04 with a localized page title (ticket 04 owns the hook and the suffix).
+- [ ] Theme colors: `primary`, `secondary` and `accent` are background-only colors. Text uses the matching `*-content` color or `base-content` (contrast table in STATUS.md).

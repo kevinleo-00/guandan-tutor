@@ -70,7 +70,7 @@ General
 
 - Static single-page app: Vite, React, TypeScript (strict), hash routing, no backend (ADR 0001).
 - Two locales, `en` and `zh` (Simplified Chinese, `<html lang="zh-CN">`). Every user-visible string is a typed `Localized` value with both languages, kept next to its structure (ADR 0002). There is no i18n library. A missing translation fails typecheck. A test fails when a `zh` string has no CJK character or any string is empty.
-- Initial locale: saved choice in `localStorage`, otherwise the first `navigator.languages` entry starting with `zh` gives `zh`, otherwise `en`.
+- Initial locale: saved choice in `localStorage`, otherwise `zh` if the first `navigator.languages` entry starts with `zh`, otherwise `en`.
 - Modules: an i18n core (locale state, detection, persistence, resolving `Localized`); a card model (card codes, parsing, localized card names); a pure **rules engine** (classify a set of cards into all valid combinations at a level, decide whether one combination beats another); card UI components; a lesson renderer for a small set of content block kinds; a practice drill; and pages plus app shell.
 - Lesson content is typed data: a lesson is an id, title, summary and an ordered list of blocks (`text`, `heading`, `list`, `tip`, `cards`, `seating`, `quiz`). The lesson list and order are fixed in one registry.
 - The rules engine implements [RULES.md](./RULES.md) exactly, and the lesson card examples are tested against it.

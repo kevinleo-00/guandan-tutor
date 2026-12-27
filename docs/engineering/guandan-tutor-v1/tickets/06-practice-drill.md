@@ -21,3 +21,6 @@
 - [ ] Every `BeatReason` has a bilingual sentence in `src/features/practice/strings.ts`.
 - [ ] Tests: generator distribution and validity with a seeded rng; page grading for right and wrong answers in both locales (inject a fixed question).
 - [ ] `e2e/practice.spec.ts`: answer 3 questions; the score updates; switching language keeps the current question and score.
+- [ ] Card codes: the small joker is `LJ` ("little joker") and the big joker `BJ`; `SJ` is the jack of spades (DESIGN.md amendment, 2026-12-27).
+- [ ] `document.title`: `PracticePage` calls `useDocumentTitle(...)` from ticket 04 with a localized page title (ticket 04 owns the hook and the suffix).
+- [ ] Theme colors: `primary`, `secondary` and `accent` are background-only colors. Text uses the matching `*-content` color or `base-content` (contrast table in STATUS.md).

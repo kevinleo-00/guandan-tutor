@@ -12,15 +12,15 @@ npx playwright install chromium   # once, for the end-to-end tests
 npm run dev                       # local dev server
 ```
 
-| Command             | What it does                                                         |
-| ------------------- | -------------------------------------------------------------------- |
-| `npm run typecheck` | TypeScript, strict                                                   |
-| `npm run lint`      | ESLint plus a Prettier check (`npm run format` fixes formatting)     |
-| `npm test`          | Unit, component and content tests (Vitest)                           |
-| `npm run build`     | Production build to `dist/`, servable from any static host or folder |
-| `npm run size`      | Fails if `dist/` is over 150 KB gzipped JS or 30 KB gzipped CSS      |
-| `npm run e2e`       | Playwright tests against the built app                               |
-| `npm run check`     | All of the above in order; CI runs this                              |
+| Command             | What it does                                                               |
+| ------------------- | -------------------------------------------------------------------------- |
+| `npm run typecheck` | TypeScript, strict                                                         |
+| `npm run lint`      | ESLint plus a Prettier check (`npm run format` fixes formatting)           |
+| `npm test`          | Unit, component and content tests (Vitest)                                 |
+| `npm run build`     | Production build to `dist/`, servable from any static host or folder       |
+| `npm run size`      | Fails if `dist/` is over 150 KB gzipped JS or 30 KB gzipped CSS            |
+| `npm run e2e`       | Builds, then runs Playwright against that build (`E2E_PORT`, default 4173) |
+| `npm run check`     | All of the above in order; CI runs this                                    |
 
 ## The one rule for text
 

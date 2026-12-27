@@ -18,3 +18,4 @@
 - [ ] The level card sits in its natural slot inside sequences (for example at level 5, 3-4-5-6-7 is a straight and compares below 4-5-6-7-8).
 - [ ] `classify` of up to 10 cards with 2 wild cards runs in under 50 ms in the test environment.
 - [ ] `src/content/examples.test.ts` walks every lesson block. For every `cards` block with a `combo` label, the label is one of `classify(cards, level ?? '2')` types, or `classify` returns `[]` for `'invalid'`. For every quiz whose cards are present, the cards are valid codes. It passes on the stub content and keeps passing as content tickets land.
+- [ ] `ComboType` is defined in `src/cards`. `src/rules` must `export type { ComboType } from '../cards'` and never redeclare it (DESIGN.md amendment, 2026-12-27).

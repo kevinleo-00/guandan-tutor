@@ -4,6 +4,8 @@ Spec: ./SPEC.md - Rules: ./RULES.md - Glossary: /GLOSSARY.md - ADRs: /docs/adr/0
 
 Status: waiting for owner approval. No production code until this exact file is approved.
 
+Amended 2026-12-27 after ticket 01 review (accepted by the manager; the amended file's sha256 is recorded in STATUS.md): the small joker's card code is `LJ` ("little joker"), not `SJ`, because `SJ` is the jack of spades; `ComboType` is defined in `src/cards` and the rules engine re-exports it; `document.title` ownership is named; the error boundary sits above `LocaleProvider` in `main.tsx`.
+
 ## Requirements and constraints
 
 - Teach a complete beginner the full rules of Guandan through about 9 short lessons, a "can it beat?" practice drill and a glossary.
@@ -160,14 +162,14 @@ export function useLocale(): {
 };
 ```
 
-`<html lang>` is `en` or `zh-CN`. `document.title` is set per page through `t`.
+`<html lang>` is `en` or `zh-CN`. `document.title` is set per page through `t`: ticket 04 provides the `useDocumentTitle(title: Localized)` hook (which adds the "Guandan Tutor" / "掼蛋入门" suffix) and uses it on the home and not-found pages; tickets 05, 06 and 07 call it on their own pages.
 
 ### Card model (`src/cards/`)
 
 ```ts
 export type Suit = 'S' | 'H' | 'C' | 'D';              // spades, hearts, clubs, diamonds
 export type Rank = '2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'|'10'|'J'|'Q'|'K'|'A';
-export type CardCode = `${Suit}${Rank}` | 'SJ' | 'BJ';  // SJ small joker, BJ big joker
+export type CardCode = `${Suit}${Rank}` | 'LJ' | 'BJ';  // LJ small ("little") joker, BJ big joker; L and B are not suit letters, so SJ stays the jack of spades
 export type Card =
   | { kind: 'suited'; suit: Suit; rank: Rank; code: CardCode }
   | { kind: 'joker'; size: 'small' | 'big'; code: CardCode };
@@ -175,6 +177,12 @@ export function parseCard(code: string): Card;          // throws on invalid cod
 export function isCardCode(code: string): code is CardCode;
 export function cardName(card: Card): Localized;        // "5 of hearts" / "红桃5", "Big joker" / "大王"
 export const RANKS: readonly Rank[];                    // natural order 2..A
+
+// Defined here, not in src/rules, because content types label card examples with it before the engine exists.
+export type ComboType =
+  | 'single' | 'pair' | 'triple' | 'fullHouse'
+  | 'straight' | 'tube' | 'plate'
+  | 'bomb' | 'straightFlush' | 'jokerBomb';
 ```
 
 Content authors write cards as `CardCode` literals, for example `['H5', 'S5']`, so typos are type errors.
@@ -182,10 +190,7 @@ Content authors write cards as `CardCode` literals, for example `['H5', 'S5']`, 
 ### Rules engine (`src/rules/`) - pure, no React, no DOM
 
 ```ts
-export type ComboType =
-  | 'single' | 'pair' | 'triple' | 'fullHouse'
-  | 'straight' | 'tube' | 'plate'
-  | 'bomb' | 'straightFlush' | 'jokerBomb';
+export type { ComboType } from '../cards';   // re-exported; never redeclared in src/rules
 
 export interface Combo {
   type: ComboType;

@@ -46,8 +46,11 @@ test.describe('smoke', () => {
     test.use({ locale: 'zh-CN' });
 
     test('opens in Chinese with no stored choice', async ({ page }) => {
+      const errors = watchErrors(page);
       await page.goto('./');
       await expect(page.getByRole('heading', { level: 1, name: '掼蛋入门' })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+      expect(errors).toEqual([]);
     });
   });
 });

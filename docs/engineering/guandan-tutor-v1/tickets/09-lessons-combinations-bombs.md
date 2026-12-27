@@ -19,3 +19,4 @@
 - [ ] Each lesson is about 3-4 minutes long, with at least one `tip` and 3 `quiz` blocks (at least one quiz shows cards).
 - [ ] Every claim matches RULES.md; terms match GLOSSARY.md; Chinese written natively; the Chinese term in parentheses on first use in English.
 - [ ] `content.test.ts` passes, and `examples.test.ts` passes if ticket 02 has merged (the combo labels are checked against the engine).
+- [ ] Card codes: the small joker is `LJ` ("little joker") and the big joker `BJ`; `SJ` is the jack of spades (DESIGN.md amendment, 2026-12-27).
