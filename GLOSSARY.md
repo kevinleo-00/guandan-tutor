@@ -11,6 +11,9 @@ A 4-player, 2-team climbing card game played with two decks and four jokers.
 Two partners sitting opposite each other.
 _Avoid_: side, pair (pair is a combination)
 
+**Partner / 搭档 (对家)**:
+The other player on your team, sitting opposite you.
+
 **Deal / 一局 (一副牌)**:
 One round from dealing 27 cards each until finishing order is settled.
 _Avoid_: game, hand, round
@@ -42,9 +45,9 @@ _Avoid_: score, rank (rank is a card's face value)
 Any card whose rank equals the current deal's level; ranks just below the jokers.
 _Avoid_: trump
 
-**Wild card / 逢人配 (红心级牌)**:
+**Wild card / 逢人配 (红桃级牌)**:
 A hearts level card, which can stand in for any card except a joker.
-_Avoid_: joker (jokers are separate cards), magic card
+_Avoid_: joker (jokers are separate cards), magic card; 红心级牌 (we call hearts 红桃)
 
 **Rank / 点数**:
 A card's face value (2 to A), independent of suit.
