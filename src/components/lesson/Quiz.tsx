@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import type { Block } from '../../content/types';
+import { DEFAULT_LEVEL, type Block } from '../../content/types';
 import { useLocale } from '../../i18n';
 import { CardRow } from '../cards';
 import { Mascot } from '../mascot/Mascot';
@@ -10,7 +10,7 @@ const OVERLAP_FROM = 5;
 
 type QuizBlock = Extract<Block, { kind: 'quiz' }>;
 type Result = 'right' | 'wrong';
-type FocusTarget = 'feedback' | 'retry' | 'options';
+type FocusTarget = 'question' | 'retry' | 'options';
 
 /**
  * A multiple-choice question. "Check" grades the chosen option and announces the result with
@@ -24,14 +24,15 @@ export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => v
   const [result, setResult] = useState<Result | null>(null);
   const focusNext = useRef<FocusTarget | null>(null);
   const firstOption = useRef<HTMLInputElement>(null);
-  const feedback = useRef<HTMLDivElement>(null);
+  const question = useRef<HTMLLegendElement>(null);
   const retry = useRef<HTMLButtonElement>(null);
 
   // The control that had focus (Check or Try again) disappears, so move focus deliberately.
+  // Never into the live region: screen readers would read the feedback twice.
   useEffect(() => {
     const target = focusNext.current;
     focusNext.current = null;
-    if (target === 'feedback') feedback.current?.focus();
+    if (target === 'question') question.current?.focus();
     if (target === 'retry') retry.current?.focus();
     if (target === 'options') firstOption.current?.focus();
   }, [result]);
@@ -40,7 +41,7 @@ export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => v
     event.preventDefault();
     if (selected === null || result) return;
     const right = selected === quiz.answer;
-    focusNext.current = right ? 'feedback' : 'retry';
+    focusNext.current = right ? 'question' : 'retry';
     setResult(right ? 'right' : 'wrong');
     if (right) onCorrect?.();
   }
@@ -53,17 +54,24 @@ export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => v
 
   return (
     // Not a daisyUI `card`: its figure styles would center the CardRow.
-    <form onSubmit={check} className="rounded-box bg-base-200 shadow-sm">
-      <div className="flex flex-col gap-4 p-4 sm:p-6">
+    // The live region and Try again sit outside the gapped column, so the empty live region
+    // adds no space under an unanswered quiz.
+    <form onSubmit={check} className="flex flex-col rounded-box bg-base-200 p-4 shadow-sm sm:p-6">
+      <div className="flex flex-col gap-4">
         <span className="badge badge-accent font-semibold">{t(QUIZ_LABEL)}</span>
         <fieldset role="radiogroup" aria-labelledby={`${id}-q`} className="flex flex-col gap-3">
-          <legend id={`${id}-q`} className="mb-3 text-lg font-bold">
+          <legend
+            ref={question}
+            id={`${id}-q`}
+            tabIndex={-1}
+            className="mb-3 text-lg font-bold outline-none"
+          >
             {t(quiz.question)}
           </legend>
           {quiz.cards && (
             <CardRow
               cards={quiz.cards}
-              level={quiz.level}
+              level={quiz.level ?? DEFAULT_LEVEL}
               overlap={quiz.cards.length >= OVERLAP_FROM}
             />
           )}
@@ -102,34 +110,32 @@ export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => v
             {t(CHECK)}
           </button>
         )}
+      </div>
 
-        <div role="status" aria-live="polite">
-          {result && (
-            <div
-              ref={feedback}
-              tabIndex={-1}
-              className={`alert items-start outline-none ${result === 'right' ? 'alert-success' : 'alert-error'}`}
-            >
-              <Mascot mood={result === 'right' ? 'cheer' : 'oops'} size={48} />
-              <div className="flex flex-col gap-1">
-                <p className="font-bold">{t(result === 'right' ? CORRECT : INCORRECT)}</p>
-                <p>{t(quiz.explanation)}</p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {result === 'wrong' && (
-          <button
-            ref={retry}
-            type="button"
-            onClick={tryAgain}
-            className="btn btn-secondary self-start"
+      <div role="status" aria-live="polite" className="not-empty:mt-4">
+        {result && (
+          <div
+            className={`alert items-start ${result === 'right' ? 'alert-success' : 'alert-error'}`}
           >
-            {t(TRY_AGAIN)}
-          </button>
+            <Mascot mood={result === 'right' ? 'cheer' : 'oops'} size={48} />
+            <div className="flex flex-col gap-1">
+              <p className="font-bold">{t(result === 'right' ? CORRECT : INCORRECT)}</p>
+              <p>{t(quiz.explanation)}</p>
+            </div>
+          </div>
         )}
       </div>
+
+      {result === 'wrong' && (
+        <button
+          ref={retry}
+          type="button"
+          onClick={tryAgain}
+          className="btn btn-secondary mt-4 self-start"
+        >
+          {t(TRY_AGAIN)}
+        </button>
+      )}
     </form>
   );
 }

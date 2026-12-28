@@ -124,6 +124,19 @@ describe('LessonPage', () => {
     expect(screen.getByText('Lesson complete!')).toBeInTheDocument();
   });
 
+  it('says the lesson is complete in Chinese', async () => {
+    renderLesson(FIRST.id, 'zh');
+    const user = userEvent.setup();
+    for (const block of FIRST.blocks) {
+      if (block.kind !== 'quiz') continue;
+      const group = screen.getByRole('radiogroup', { name: block.question.zh });
+      await user.click(within(group).getByRole('radio', { name: block.options[block.answer]!.zh }));
+      await user.click(within(group.closest('form')!).getByRole('button', { name: '提交' }));
+    }
+    expect(celebrate).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('本课完成！')).toBeInTheDocument();
+  });
+
   it('hides the lesson-complete toast after a few seconds', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderLesson(FIRST.id);

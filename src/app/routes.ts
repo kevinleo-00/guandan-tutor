@@ -12,8 +12,7 @@ export function renderPage(route: Route): ReactElement {
     case 'home':
       return createElement(HomePage);
     case 'lesson':
-      // Keyed by id so moving to another lesson starts with fresh page state (quiz answers).
-      return createElement(LessonPage, { key: route.id, id: route.id });
+      return createElement(LessonPage, { id: route.id });
     case 'practice':
       return createElement(PracticePage);
     case 'glossary':

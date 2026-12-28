@@ -1,4 +1,4 @@
-import type { Block } from '../../content/types';
+import { DEFAULT_LEVEL, type Block } from '../../content/types';
 import { useLocale } from '../../i18n';
 import { comboName } from '../../rules';
 import { CardRow } from '../cards';
@@ -33,7 +33,7 @@ function CardExample({ block }: { block: CardsBlock }) {
       )}
       <CardRow
         cards={block.cards}
-        level={level}
+        level={level ?? DEFAULT_LEVEL}
         caption={block.caption}
         overlap={block.cards.length >= OVERLAP_FROM}
       />

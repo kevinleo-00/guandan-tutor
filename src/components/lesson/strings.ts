@@ -22,7 +22,6 @@ export const NEXT_LINK: Localized<(title: string) => string> = {
 };
 /** After the last lesson, the next step is the practice drill. */
 export const NEXT_STEP: Localized = { en: 'Next', zh: '下一步' };
-export const PRACTICE: Localized = { en: 'Practice', zh: '练习' };
 export const PRACTICE_LINK: Localized = { en: 'Next: Practice', zh: '下一步：练习' };
 export const LESSON_COMPLETE: Localized = { en: 'Lesson complete!', zh: '本课完成！' };
 

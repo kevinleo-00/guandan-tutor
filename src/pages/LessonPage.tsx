@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { href } from '../app/router';
+import { NAV_PRACTICE } from '../app/strings';
 import { useDocumentTitle } from '../app/useDocumentTitle';
 import { celebrate } from '../components/celebrate';
 import { LessonBody } from '../components/lesson';
@@ -10,7 +11,6 @@ import {
   NEXT,
   NEXT_LINK,
   NEXT_STEP,
-  PRACTICE,
   PRACTICE_LINK,
   PREVIOUS,
   PREVIOUS_LINK,
@@ -93,13 +93,13 @@ function LessonView({ lesson }: { lesson: Lesson }) {
               className="btn btn-primary h-auto w-full flex-col items-end gap-0.5 py-2 text-right"
             >
               <span className="text-sm font-normal">{t(next ? NEXT : NEXT_STEP)} →</span>
-              <span>{t(next ? next.title : PRACTICE)}</span>
+              <span>{t(next ? next.title : NAV_PRACTICE)}</span>
             </a>
           </li>
         </ul>
       </nav>
 
-      <div role="status" aria-live="polite" className="toast toast-center z-20">
+      <div role="status" aria-live="polite" className="toast toast-top toast-center z-20">
         {complete && !toastDone && (
           // Lavender, so it stands out from the green feedback of the quiz it may cover.
           <div className="alert border-0 bg-accent font-bold text-accent-content shadow-lg">

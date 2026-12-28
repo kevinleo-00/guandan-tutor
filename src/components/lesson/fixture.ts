@@ -22,6 +22,12 @@ export const FIXTURE_BLOCKS: readonly Block[] = [
   },
   {
     kind: 'cards',
+    cards: ['S2', 'H2'],
+    combo: 'pair',
+    caption: { en: 'A two with no level set', zh: '没写级数的2' },
+  },
+  {
+    kind: 'cards',
     cards: ['LJ', 'BJ'],
     combo: 'invalid',
     caption: { en: 'Two different jokers', zh: '大小王不成对' },

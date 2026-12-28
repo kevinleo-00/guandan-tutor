@@ -60,8 +60,21 @@ describe('LessonBody', () => {
     expect(
       within(pair).getByRole('img', { name: '5 of hearts, level card, wild card' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Pair')).toBeInTheDocument();
+    expect(screen.getAllByText('Pair')).toHaveLength(2);
     expect(screen.getByText('Level card: 5')).toBeInTheDocument();
+  });
+
+  it('draws a 2 as a level card when the block sets no level (level 2 is the default)', () => {
+    renderBody();
+    const row = screen.getByRole('figure', { name: 'A two with no level set' });
+    const two = within(row).getByRole('img', { name: '2 of spades, level card' });
+    expect(two).toHaveAttribute('data-level-card', 'true');
+    expect(
+      within(row).getByRole('img', { name: '2 of hearts, level card, wild card' }),
+    ).toBeInTheDocument();
+    // The level badge only appears when the lesson sets the level itself.
+    expect(screen.queryByText('Level card: 2')).not.toBeInTheDocument();
+    expect(screen.getAllByText(/^Level card:/)).toHaveLength(1);
   });
 
   it.each<[Locale, string]>([
@@ -88,7 +101,7 @@ describe('LessonBody', () => {
     expect(screen.getByText('测试段落。')).toBeInTheDocument();
     expect(screen.getByText('第二点')).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent('小贴士');
-    expect(screen.getByText('对子')).toBeInTheDocument();
+    expect(screen.getAllByText('对子')).toHaveLength(2);
     expect(screen.getByText('级牌：5')).toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: '这是对子吗？' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: '提交' })).toHaveLength(2);

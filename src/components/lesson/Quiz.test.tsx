@@ -49,8 +49,10 @@ describe('Quiz', () => {
     expect(onCorrect).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled();
-    // The Check button is gone, so focus moves to the feedback instead of falling to the page.
-    expect(status).toContainElement(document.activeElement as HTMLElement);
+    // The Check button is gone, so focus moves to the question, outside the live region, so
+    // screen readers read the feedback once (from the live region) instead of twice.
+    expect(screen.getByText('Where does your partner sit?')).toHaveFocus();
+    expect(status).not.toContainElement(document.activeElement as HTMLElement);
   });
 
   it('marks a wrong answer incorrect with the explanation and lets the learner retry', async () => {
@@ -77,6 +79,14 @@ describe('Quiz', () => {
     await user.click(screen.getByRole('button', { name: 'Check' }));
     expect(screen.getByRole('status')).toHaveTextContent('Nice!');
     expect(onCorrect).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws question cards at level 2 when the quiz sets no level', () => {
+    renderQuiz({ ...PLAIN, cards: ['H2', 'S3'] });
+    expect(
+      screen.getByRole('img', { name: '2 of hearts, level card, wild card' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '3 of spades' })).toBeInTheDocument();
   });
 
   it('works with the keyboard alone', async () => {
