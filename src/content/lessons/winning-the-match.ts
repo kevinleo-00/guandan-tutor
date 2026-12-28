@@ -46,8 +46,15 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'Many groups play variants, such as extra rules for teams that keep failing at A. This app teaches the standard rules only, so agree on any house rules before you start.',
-        zh: '各地还有不少变化玩法，比如打A失败几次要怎样处理。本应用只教标准规则，开打前最好先和牌友对好规矩。',
+        en: 'When both teams are at A, every deal is played at A. The first team to get past A, with one player out first and the partner not last, wins the match. It does not matter which team won the previous deal.',
+        zh: '如果两队都打到了A，每一局打的都是A。哪一队先过A（有人拿到头游，而且头游的搭档不是末游），哪一队就赢下整场，不管上一局是谁赢的。',
+      },
+    },
+    {
+      kind: 'text',
+      text: {
+        en: 'The official rules have no limit on tries at A: you keep trying until a team gets past A. Many groups play variants, such as a “three tries” rule that sends a team back to 2 after failing at A three times. This app teaches the standard rules only, so agree on any house rules before you start.',
+        zh: '正式比赛规则对打A的次数没有限制，一直打到有一队过A为止。各地还有不少变化玩法，比如“打A三次不过就退回2”。本应用只教标准规则，开打前最好先和牌友对好规矩。',
       },
     },
     {
@@ -129,6 +136,26 @@ export const lesson: Lesson = {
       explanation: {
         en: 'The match is only won in a deal played at A. You won this deal, so the next one is played at your level, A, and that is your chance.',
         zh: '只有在打A的那一局赢了才算数。这一局你们赢了，下一局就打你们的级A，那一局才是你们的机会。',
+      },
+    },
+    {
+      kind: 'quiz',
+      question: {
+        en: 'Both teams are at A. The other team won the last deal, so this deal is played at their level, A. You go out first and your partner third. What happens?',
+        zh: '两队都打到了A。上一局是对方赢的，所以这一局打的是对方的级A。你头游，搭档三游。结果如何？',
+      },
+      options: [
+        {
+          en: 'Nothing yet: this deal is at the other team’s level',
+          zh: '还不算，这一局打的是对方的级',
+        },
+        { en: 'Your team wins the match', zh: '你们队赢下整场' },
+        { en: 'You play another deal at A', zh: '再打一局A' },
+      ],
+      answer: 1,
+      explanation: {
+        en: 'Your team is at A too, so this deal is played at your level as well. First and third out gets you past A, so your team wins the match.',
+        zh: '你们队也在A，这一局打的A也是你们的级。头游加三游就是过A，你们队赢下整场。',
       },
     },
     {
