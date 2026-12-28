@@ -36,7 +36,7 @@ The first play of a trick, which can be any combination.
 Playing after the lead in a trick: the same type and number of cards but stronger, or a bomb that outranks the last play.
 
 **Beat / 管上**:
-To play on top of the last play with something stronger under the following rule, or with a bomb that outranks it.
+To play on top of the last play with the same type and number of cards but stronger, or with a bomb that outranks it.
 
 **Pass / 不要 (过)**:
 Declining to play on your turn within a trick.

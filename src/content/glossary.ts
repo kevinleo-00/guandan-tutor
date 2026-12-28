@@ -108,7 +108,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Beat',
     zh: '管上',
     definition: {
-      en: 'To play on top of the last play with something stronger: a higher combination of the same type and size, or a bomb that outranks it.',
+      en: 'To play on top of the last play with the same type and number of cards but stronger, or with a bomb that outranks it.',
       zh: '用更大的牌压住上家：同牌型、同张数而且更大，或者用能压住它的炸弹。',
     },
   },
