@@ -11,8 +11,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'There is no tribute in the first deal: a randomly chosen player leads. From the second deal on, after the cards are dealt and before anyone plays, the player who was last in the previous deal pays tribute (进贡). In a double tribute, their partner pays too.',
-        zh: '第一局不进贡，随机选一个人首出。从第二局开始，发完牌、还没出牌之前，上一局的末游要先进贡；双下时，末游的搭档也要进贡。',
+        en: 'There is no tribute in the first deal: a randomly chosen player leads. From the second deal on, after the cards are dealt and before anyone plays, the player who was last in the previous deal pays tribute (进贡). This holds even when the last player is the first-out player’s partner: they pay their own partner. If one team went out first and second, the other two players are 双下 (both down), and both of them pay.',
+        zh: '第一局不进贡，随机选一个人首出。从第二局开始，发完牌、还没出牌之前，上一局的末游要先进贡。就算末游是头游的搭档也一样，给自己的搭档进贡。如果一队拿了头游和二游，另一队的两个人就是双下，两个人都要进贡。',
       },
     },
     {
@@ -37,13 +37,13 @@ export const lesson: Lesson = {
     },
     {
       kind: 'heading',
-      text: { en: 'Double tribute', zh: '双下' },
+      text: { en: 'Double tribute', zh: '双贡' },
     },
     {
       kind: 'text',
       text: {
-        en: 'If both players of one team finished third and last, it is a double tribute (双下): both of them pay. The stronger of the two cards goes to the first-out player, the other to the second-out player.',
-        zh: '如果同一队的两个人分别是三游和末游，这叫双下，两个人都要进贡。两张贡牌里大的那张给头游，小的给二游。',
+        en: 'If the other team went out first and second, your team is 双下 and it is a double tribute (双贡): both of you pay. The stronger of the two cards goes to the first-out player, the other to the second-out player. If the two cards are equal, tribute goes clockwise: each payer gives to the winner sitting just before them in turn order (their 上家).',
+        zh: '如果对方拿了头游和二游，你们两人就是双下，这时要双贡：两个人都要进贡。两张贡牌里大的那张给头游，小的给二游。如果两张贡牌一样大，就按顺时针方向进贡：每人把贡牌交给自己的上家，也就是出牌时排在自己前面的那个人。',
       },
     },
     {
@@ -53,8 +53,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'Every player who receives a tribute gives one card back to the player who paid them. This return tribute (还贡) must be a card of rank 10 or lower.',
-        zh: '收到贡牌的人要还给进贡的人一张牌，这叫还贡。还的牌点数必须是10或者更小。',
+        en: 'Every player who receives a tribute gives one card back to the player who paid them. This return tribute (还贡) must be a card of rank 10 or lower, even a level card or a wild card. If every card in your hand is above 10, return your smallest card. In a double tribute, both returns follow the same rule.',
+        zh: '收到贡牌的人要还给进贡的人一张牌，这叫还贡。还的牌点数必须是10或者更小，级牌和逢人配也可以。如果手里的牌全都比10大，就还最小的一张。双贡时，两张还贡的牌都按这个规矩。',
       },
     },
     {
@@ -86,8 +86,8 @@ export const lesson: Lesson = {
           zh: '单贡之后，由进贡的人首出。',
         },
         {
-          en: 'After a double tribute, whoever gave the stronger card leads.',
-          zh: '双下之后，由贡牌大的那个人首出。',
+          en: 'After a double tribute, the player who paid the first-out player leads. With unequal cards that is whoever gave the stronger card; with equal cards it is the player sitting just after the first-out player (their 下家).',
+          zh: '双贡之后，由给头游进贡的人首出：贡牌不一样大时就是贡牌大的那个人；一样大时是头游的下家。',
         },
         {
           en: 'If tribute was resisted, the first-out player of the last deal leads.',
@@ -142,7 +142,7 @@ export const lesson: Lesson = {
       kind: 'quiz',
       question: {
         en: 'It is a double tribute, but the two payers hold one big joker each. What happens?',
-        zh: '这一局是双下，但进贡的两个人各有一张大王。会怎样？',
+        zh: '上一局双下，这一局是双贡，但进贡的两个人各有一张大王。会怎样？',
       },
       options: [
         {
@@ -156,6 +156,43 @@ export const lesson: Lesson = {
       explanation: {
         en: 'Together they hold both big jokers, so they resist tribute (抗贡). With no tribute paid, the first-out player of the last deal leads.',
         zh: '两个人加起来有两张大王，可以抗贡。不进贡的话，就由上一局的头游首出。',
+      },
+    },
+    {
+      kind: 'quiz',
+      question: {
+        en: 'Last deal you went out first and your partner was last. Does your partner pay tribute this deal?',
+        zh: '上一局你头游，搭档末游。这一局搭档要进贡吗？',
+      },
+      options: [
+        { en: 'No, partners never pay each other', zh: '不用，搭档之间不进贡' },
+        { en: 'Yes, to you, and you return a card', zh: '要，贡给你，你再还一张' },
+        { en: 'Yes, to the second-out player', zh: '要，贡给二游' },
+      ],
+      answer: 1,
+      explanation: {
+        en: 'The last player always pays the first-out player, even when they are partners. You return a card of rank 10 or lower, as usual.',
+        zh: '末游总是给头游进贡，就算两人是搭档也一样。你照常还一张10或10以下的牌。',
+      },
+    },
+    {
+      kind: 'quiz',
+      question: {
+        en: 'Last deal the other team went out first and second, so you and your partner are 双下. Your two tribute cards are equal. Who leads the first trick?',
+        zh: '上一局对方拿了头游和二游，你和搭档是双下。你们两人的贡牌一样大。这一局谁首出？',
+      },
+      options: [
+        { en: 'The first-out player of the last deal', zh: '上一局的头游' },
+        { en: 'The second-out player of the last deal', zh: '上一局的二游' },
+        {
+          en: 'The player just after the first-out player (their 下家)',
+          zh: '头游的下家，也就是紧跟在头游后面出牌的人',
+        },
+      ],
+      answer: 2,
+      explanation: {
+        en: 'With equal cards, tribute goes clockwise, so the first-out player’s 下家 pays the first-out player. After a double tribute, the player who paid the first-out player leads: the 下家.',
+        zh: '贡牌一样大就按顺时针方向进贡，头游的下家把牌贡给头游。双贡之后由给头游进贡的人首出，所以是头游的下家。',
       },
     },
   ],

@@ -102,4 +102,39 @@ describe('glossary data', () => {
     expect(partner?.definition.zh).toContain('对家');
     expect(partner?.definition.en).toContain('对家');
   });
+
+  it('follows the official rules for finishing and tribute (ticket 12)', () => {
+    const byId = (id: string) => GLOSSARY.find((entry) => entry.id === id);
+    const ids = GLOSSARY.map((entry) => entry.id);
+    expect(ids.indexOf('both-down')).toBe(ids.indexOf('last') + 1);
+    expect(ids.indexOf('tribute')).toBe(ids.indexOf('both-down') + 1);
+
+    expect(byId('last')?.definition.en).toMatch(
+      /^The player left holding cards after the other three are out\. When one team goes first and second there is no last: see 双下 \(both down\)\./,
+    );
+    expect(byId('last')?.definition.zh).toMatch(
+      /^其他三人都出完后，手里还剩牌的人。如果同一队拿了头游和二游，就没有末游，另外两人是双下。/,
+    );
+    expect(byId('last')?.definition.en).toContain('下游');
+    expect(byId('last')?.definition.zh).toContain('下游');
+    expect(byId('first-out')?.definition.en).toContain('上游');
+    expect(byId('first-out')?.definition.zh).toContain('上游');
+    expect(byId('full-house')?.definition.en).toContain('三带对');
+    expect(byId('full-house')?.definition.zh).toContain('三带对');
+
+    const bothDown = byId('both-down');
+    expect(bothDown).toMatchObject({ group: 'finishingAndTribute', en: 'Both down', zh: '双下' });
+    expect(bothDown?.definition.en).toMatch(/not ranked against each other.*both pay tribute/);
+    expect(bothDown?.definition.zh).toMatch(/不分名次.*两个人都要进贡/);
+
+    const double = byId('double-tribute');
+    expect(double).toMatchObject({ en: 'Double tribute', zh: '双贡' });
+    expect(double?.definition.en).toMatch(/first and second.*both 双下 players pay/);
+    expect(double?.definition.en).toMatch(/equal.*clockwise/);
+    expect(double?.definition.zh).toMatch(/一样大.*顺时针/);
+    expect(double?.definition.en).not.toMatch(/third and last/);
+
+    expect(byId('return-tribute')?.definition.en).toMatch(/above 10.*smallest card/);
+    expect(byId('return-tribute')?.definition.zh).toContain('就还最小的一张');
+  });
 });

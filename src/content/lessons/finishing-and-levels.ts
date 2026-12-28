@@ -23,6 +23,13 @@ export const lesson: Lesson = {
       },
     },
     {
+      kind: 'text',
+      text: {
+        en: 'This is the one case without a last player. The two players left are not ranked against each other, so that deal has no third out and no last. Together they are 双下 (both down), and both of them pay tribute in the next deal (lesson 8).',
+        zh: '只有这种情况没有末游。剩下的两个人不排名次，这一局没有三游，也没有末游。他们两个合起来叫双下，下一局两个人都要进贡（第8课会讲）。',
+      },
+    },
+    {
       kind: 'heading',
       text: { en: 'Who wins and by how much', zh: '谁赢、升几级' },
     },

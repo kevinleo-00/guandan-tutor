@@ -242,8 +242,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Full house',
     zh: '三带二',
     definition: {
-      en: 'A triple plus a pair, compared by the triple only.',
-      zh: '三张加一对，只比那三张的大小。',
+      en: 'A triple plus a pair, compared by the triple only. The official rules call it 三带对.',
+      zh: '三张加一对，只比那三张的大小。正式比赛规则里叫“三带对”。',
     },
   },
   {
@@ -314,8 +314,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'First out',
     zh: '头游',
     definition: {
-      en: 'The first player to play all their cards in a deal. Their team wins the deal.',
-      zh: '一局里第一个出完牌的人，他所在的队赢下这一局。',
+      en: 'The first player to play all their cards in a deal. Their team wins the deal. The official rules call it 上游.',
+      zh: '一局里第一个出完牌的人，他所在的队赢下这一局。正式比赛规则里叫“上游”。',
     },
   },
   {
@@ -344,8 +344,18 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Last',
     zh: '末游',
     definition: {
-      en: 'The player still holding cards when the deal ends.',
-      zh: '一局结束时手里还剩牌的人。',
+      en: 'The player left holding cards after the other three are out. When one team goes first and second there is no last: see 双下 (both down). The official rules call it 下游.',
+      zh: '其他三人都出完后，手里还剩牌的人。如果同一队拿了头游和二游，就没有末游，另外两人是双下。正式比赛规则里叫“下游”。',
+    },
+  },
+  {
+    id: 'both-down',
+    group: 'finishingAndTribute',
+    en: 'Both down',
+    zh: '双下',
+    definition: {
+      en: 'When one team goes first and second, the two players of the other team, still holding cards. They are not ranked against each other, so there is no third out or last, and both pay tribute in the next deal (双贡).',
+      zh: '一队拿了头游和二游时，另一队手里还有牌的两个人就是双下。他们两人不分名次，没有三游和末游，下一局两个人都要进贡（双贡）。',
     },
   },
   {
@@ -354,8 +364,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Tribute',
     zh: '进贡',
     definition: {
-      en: "From the second deal on, before play starts, the last player of the previous deal gives their strongest card (never a wild card) to the previous deal's first-out player.",
-      zh: '从第二局开始，出牌之前，上一局的末游把手里最大的一张牌（逢人配除外）交给上一局的头游。',
+      en: "From the second deal on, before play starts, the last player of the previous deal gives their strongest card (never a wild card) to the previous deal's first-out player, even when the two are partners. After a 双下, both 双下 players pay (双贡).",
+      zh: '从第二局开始，出牌之前，上一局的末游把手里最大的一张牌（逢人配除外）交给上一局的头游，两人是搭档也一样。双下时，两个人都要进贡（双贡）。',
     },
   },
   {
@@ -382,10 +392,10 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'double-tribute',
     group: 'finishingAndTribute',
     en: 'Double tribute',
-    zh: '双下',
+    zh: '双贡',
     definition: {
-      en: 'Both players of one team finished third and last, so both pay tribute (双贡). The stronger card goes to the first-out player, the other to the second-out player.',
-      zh: '同一队的两个人分别是三游和末游，叫双下，两个人都要进贡（也叫双贡）。大的贡牌给头游，小的给二游。',
+      en: 'The tribute after one team went first and second: both 双下 players pay. The stronger card goes to the first-out player, the other to the second-out player. If the two cards are equal, tribute goes clockwise: each payer gives to the winner just before them in turn order (their 上家).',
+      zh: '一队拿了头游和二游，另一队的两个人是双下，两个人都要进贡，这叫双贡。大的贡牌给头游，小的给二游。如果两张贡牌一样大，就按顺时针方向进贡：每人交给自己的上家。',
     },
   },
   {
@@ -394,8 +404,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Return tribute',
     zh: '还贡',
     definition: {
-      en: 'The card of rank 10 or lower that a tribute receiver gives back to the player who paid.',
-      zh: '收到进贡的人还给进贡者的一张牌，点数不能大于10。',
+      en: 'The card of rank 10 or lower that a tribute receiver gives back to the player who paid. If every card in their hand is above 10, they give back their smallest card.',
+      zh: '收到进贡的人还给进贡者的一张牌，点数不能大于10。如果手里的牌都比10大，就还最小的一张。',
     },
   },
   {

@@ -73,8 +73,8 @@ _Avoid_: hand (hand means the cards a player holds), meld
 **Single / 单张**, **Pair / 对子**, **Triple / 三张 (三同张)**:
 One, two or three cards of the same rank.
 
-**Full house / 三带二**:
-A triple plus a pair.
+**Full house / 三带二 (三带对)**:
+A triple plus a pair. The official rules call it 三带对.
 
 **Straight / 顺子**:
 Exactly five consecutive ranks.
@@ -96,11 +96,15 @@ All four jokers; the strongest play in the game.
 
 ## Finishing and tribute
 
-**First out / 头游**, **Second out / 二游**, **Third out / 三游**, **Last / 末游**:
-The order in which players empty their hands in a deal.
+**First out / 头游 (上游)**, **Second out / 二游**, **Third out / 三游**, **Last / 末游 (下游)**:
+The order in which players empty their hands in a deal. Last is the player left holding cards after the other three are out. The official rules call first out 上游 and last 下游. When one team goes first and second there is no third out or last: see Both down.
+_Avoid_: 上游 / 下游 as the app's own names (mention them only as the official names)
+
+**Both down / 双下**:
+The two players of a team still holding cards when the other team has gone first and second; they are not ranked against each other and both pay tribute.
 
 **Tribute / 进贡**:
-From the second deal on, the previous deal's last player gives their strongest card (never a wild card) to the previous first-out player.
+From the second deal on, the previous deal's last player gives their strongest card (never a wild card) to the previous first-out player, even when the two are partners; after a 双下, both 双下 players pay.
 
 **Single tribute / 单贡**:
 One player pays tribute: the last player gives one card to the first-out player.
@@ -108,11 +112,12 @@ One player pays tribute: the last player gives one card to the first-out player.
 **Tribute card / 贡牌**:
 The card given as tribute; its receiver gives a return tribute.
 
-**Double tribute / 双下 (双贡)**:
-Both players of a team finished third and last, so both pay tribute; the stronger card goes to first out, the other to second out.
+**Double tribute / 双贡**:
+The tribute paid when one team went first and second: both 双下 players pay. The stronger card goes to first out, the other to second out. With equal cards each payer gives to the winner just before them in turn order (clockwise, their 上家).
+_Avoid_: calling the tribute itself 双下 (双下 is the two players' position)
 
 **Return tribute / 还贡**:
-The card (10 or lower) a tribute receiver gives back.
+The card (10 or lower, or the smallest card if every card is above 10) a tribute receiver gives back.
 
 **Resisting tribute / 抗贡**:
 No tribute when the payer holds both big jokers (in a double tribute, the two payers between them); the previous first-out player leads.
