@@ -33,7 +33,7 @@
 | Lesson 8 `tribute` | **Changes:** the partner case, the 双下 wording, double tribute with equal cards, the return fallback, and who leads with equal cards. |
 | Lesson 9 `winning-the-match` | **Changes:** add the both-teams-at-A case; state that the official rules have no limit on tries at A. |
 | `src/content/glossary.ts` | **Changes:** the double tribute entry, a new 双下 (both down) entry, official names on the finishing entries, the return tribute fallback. |
-| `GLOSSARY.md` | **Changes:** the same entries as glossary.ts. The proposed text is in PR #11's description (the GLOSSARY.md diff that was taken out of that PR). |
+| `GLOSSARY.md` | **Changes:** the same entries as glossary.ts. The proposed text is in PR #11's description (the GLOSSARY.md diff in the collapsed section). |
 | Rules engine `src/rules` | No change. It never models tribute, finishing or levels. It already reads a natural same-suit run only as a straight flush, and a wild-filled run as either a straight or a straight flush, which matches the amended RULES.md "Straight flush" section and its tests. |
 | Practice drill `src/features/practice` (PR #10) | No change. It only asks "can it beat?" through `compare`. Its generator deliberately avoids accidental natural straight flushes, which matches the straight flush rule. |
 
