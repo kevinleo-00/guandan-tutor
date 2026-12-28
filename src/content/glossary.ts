@@ -43,6 +43,26 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     },
   },
   {
+    id: 'next-player',
+    group: 'game',
+    en: 'Next player',
+    zh: '下家',
+    definition: {
+      en: 'The player who plays right after you: the one on your right, since play goes counterclockwise.',
+      zh: '出牌时紧跟在你后面的人，也就是你右手边的人。',
+    },
+  },
+  {
+    id: 'previous-player',
+    group: 'game',
+    en: 'Previous player',
+    zh: '上家',
+    definition: {
+      en: 'The player who plays right before you, on your left.',
+      zh: '出牌时在你前面的人，也就是你左手边的人。',
+    },
+  },
+  {
     id: 'deal',
     group: 'game',
     en: 'Deal',
@@ -344,8 +364,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Last',
     zh: '末游',
     definition: {
-      en: 'The player left holding cards after the other three are out. When one team goes first and second there is no last: see 双下 (both down). The official rules call it 下游.',
-      zh: '其他三人都出完后，手里还剩牌的人。如果同一队拿了头游和二游，就没有末游，另外两人是双下。正式比赛规则里叫“下游”。',
+      en: 'The player left holding cards after the other three are out. The official rules call it 下游. When one team goes first and second there is no last: see 双下 (both down).',
+      zh: '其他三人都出完后，手里还剩牌的人，正式比赛规则里叫“下游”。如果同一队拿了头游和二游，就没有末游，另外两人是双下。',
     },
   },
   {
@@ -354,7 +374,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Both down',
     zh: '双下',
     definition: {
-      en: 'When one team goes first and second, the two players of the other team, still holding cards. They are not ranked against each other, so there is no third out or last, and both pay tribute in the next deal (双贡).',
+      en: 'The two players of a team still holding cards when the other team has gone first and second. They are not ranked against each other, so there is no third out or last, and both pay tribute in the next deal (双贡).',
       zh: '一队拿了头游和二游时，另一队手里还有牌的两个人就是双下。他们两人不分名次，没有三游和末游，下一局两个人都要进贡（双贡）。',
     },
   },
@@ -365,7 +385,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     zh: '进贡',
     definition: {
       en: "From the second deal on, before play starts, the last player of the previous deal gives their strongest card (never a wild card) to the previous deal's first-out player, even when the two are partners. After a 双下, both 双下 players pay (双贡).",
-      zh: '从第二局开始，出牌之前，上一局的末游把手里最大的一张牌（逢人配除外）交给上一局的头游，两人是搭档也一样。双下时，两个人都要进贡（双贡）。',
+      zh: '从第二局开始，出牌之前，上一局的末游把手里最大的一张牌（逢人配除外）交给上一局的头游，两人是搭档也一样。如果上一局是双下，双下的两个人都要进贡（双贡）。',
     },
   },
   {

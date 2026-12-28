@@ -47,14 +47,21 @@ export const lesson: Lesson = {
       },
     },
     {
+      kind: 'seating',
+      caption: {
+        en: 'Play goes counterclockwise, so the opponent on your right is your 下家 (plays after you) and the one on your left is your 上家 (plays before you). Equal double tribute cards go clockwise: each payer gives to their 上家.',
+        zh: '出牌按逆时针方向：你右手边的对手是你的下家，左手边的对手是你的上家。两张贡牌一样大时按顺时针方向进贡：每人交给自己的上家。',
+      },
+    },
+    {
       kind: 'heading',
       text: { en: 'Return tribute', zh: '还贡' },
     },
     {
       kind: 'text',
       text: {
-        en: 'Every player who receives a tribute gives one card back to the player who paid them. This return tribute (还贡) must be a card of rank 10 or lower, even a level card or a wild card. If every card in your hand is above 10, return your smallest card. In a double tribute, both returns follow the same rule.',
-        zh: '收到贡牌的人要还给进贡的人一张牌，这叫还贡。还的牌点数必须是10或者更小，级牌和逢人配也可以。如果手里的牌全都比10大，就还最小的一张。双贡时，两张还贡的牌都按这个规矩。',
+        en: 'Every player who receives a tribute gives one card back to the player who paid them. This return tribute (还贡) must be a card of rank 10 or lower. If every card in your hand is above 10, return your smallest card. The official rules don’t say how level cards and wild cards count here. This app goes by the number on the card, so at level 5 any 5 can be returned, even the hearts 5. Both returns in a double tribute follow the same rule.',
+        zh: '收到贡牌的人要还给进贡的人一张牌，这叫还贡。还的牌点数必须是10或者更小。如果手里的牌全都比10大，就还最小的一张。正式规则没有说级牌和逢人配怎么算，本应用按牌面点数算：比如打5时，任何一张5都可以拿来还贡，红桃5也行。双贡时，两张还贡的牌都按这个规矩。',
       },
     },
     {
@@ -86,7 +93,7 @@ export const lesson: Lesson = {
           zh: '单贡之后，由进贡的人首出。',
         },
         {
-          en: 'After a double tribute, the player who paid the first-out player leads. With unequal cards that is whoever gave the stronger card; with equal cards it is the player sitting just after the first-out player (their 下家).',
+          en: 'After a double tribute, the player who paid the first-out player leads. With unequal cards that is whoever gave the stronger card; with equal cards it is the player sitting just after the first-out player (the first-out player’s 下家).',
           zh: '双贡之后，由给头游进贡的人首出：贡牌不一样大时就是贡牌大的那个人；一样大时是头游的下家。',
         },
         {
@@ -98,8 +105,8 @@ export const lesson: Lesson = {
     {
       kind: 'tip',
       text: {
-        en: 'Paying tribute hurts, but you get to lead the first trick. Use it to play a combination that is hard for you to get rid of later.',
-        zh: '进贡虽然亏，但能换来首出。可以趁机先出那些以后不好出的牌。',
+        en: 'Paying tribute hurts, but the payer leads the first trick (in a double tribute, the one who paid the first-out player). Use it to play a combination that is hard to get rid of later.',
+        zh: '进贡虽然亏，但进贡的人能换来首出（双贡时是给头游进贡的那个人）。可以趁机先出那些以后不好出的牌。',
       },
     },
     {
@@ -171,8 +178,8 @@ export const lesson: Lesson = {
       ],
       answer: 1,
       explanation: {
-        en: 'The last player always pays the first-out player, even when they are partners. You return a card of rank 10 or lower, as usual.',
-        zh: '末游总是给头游进贡，就算两人是搭档也一样。你照常还一张10或10以下的牌。',
+        en: 'The last player pays the first-out player even when they are partners, unless they resist with both big jokers. You return a card of rank 10 or lower, as usual.',
+        zh: '就算两人是搭档，末游也要给头游进贡（除非抗贡）。你照常还一张10或10以下的牌。',
       },
     },
     {
@@ -184,10 +191,7 @@ export const lesson: Lesson = {
       options: [
         { en: 'The first-out player of the last deal', zh: '上一局的头游' },
         { en: 'The second-out player of the last deal', zh: '上一局的二游' },
-        {
-          en: 'The player just after the first-out player (their 下家)',
-          zh: '头游的下家，也就是紧跟在头游后面出牌的人',
-        },
+        { en: 'The first-out player’s 下家', zh: '头游的下家' },
       ],
       answer: 2,
       explanation: {

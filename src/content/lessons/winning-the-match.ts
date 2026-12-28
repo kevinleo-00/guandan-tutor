@@ -46,8 +46,8 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'When both teams are at A, every deal is played at A. Whichever team gets past A first, by going out first with the partner not last, wins the match. It does not matter which team won the deal before.',
-        zh: '如果两队都打到了A，每一局打的都是A。哪一队先过A（头游的搭档不是末游），哪一队就赢下整场，不管上一局是谁赢的。',
+        en: 'When both teams are at A, every deal is played at A. The first team to get past A, with one player out first and the partner not last, wins the match. It does not matter which team won the previous deal.',
+        zh: '如果两队都打到了A，每一局打的都是A。哪一队先过A（有人拿到头游，而且头游的搭档不是末游），哪一队就赢下整场，不管上一局是谁赢的。',
       },
     },
     {

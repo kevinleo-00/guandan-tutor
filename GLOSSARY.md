@@ -14,6 +14,12 @@ _Avoid_: side, pair (pair is a combination)
 **Partner / 搭档 (对家)**:
 The other player on your team, sitting opposite you.
 
+**Next player / 下家**:
+The player who plays right after you: the one on your right, since play goes counterclockwise.
+
+**Previous player / 上家**:
+The player who plays right before you, on your left.
+
 **Deal / 一局 (一副牌)**:
 One round from dealing 27 cards each until finishing order is settled.
 _Avoid_: game, hand, round

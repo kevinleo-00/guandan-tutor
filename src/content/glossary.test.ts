@@ -109,14 +109,12 @@ describe('glossary data', () => {
     expect(ids.indexOf('both-down')).toBe(ids.indexOf('last') + 1);
     expect(ids.indexOf('tribute')).toBe(ids.indexOf('both-down') + 1);
 
-    expect(byId('last')?.definition.en).toMatch(
-      /^The player left holding cards after the other three are out\. When one team goes first and second there is no last: see 双下 \(both down\)\./,
-    );
-    expect(byId('last')?.definition.zh).toMatch(
-      /^其他三人都出完后，手里还剩牌的人。如果同一队拿了头游和二游，就没有末游，另外两人是双下。/,
-    );
-    expect(byId('last')?.definition.en).toContain('下游');
-    expect(byId('last')?.definition.zh).toContain('下游');
+    // The official name 下游 comes before the 双下 sentence, so it cannot be read as naming 双下.
+    const last = byId('last')?.definition;
+    expect(last?.en).toMatch(/^The player left holding cards after the other three are out\./);
+    expect(last?.en).toMatch(/下游.*no last: see 双下 \(both down\)/);
+    expect(last?.zh).toMatch(/^其他三人都出完后，手里还剩牌的人/);
+    expect(last?.zh).toMatch(/下游.*就没有末游，另外两人是双下/);
     expect(byId('first-out')?.definition.en).toContain('上游');
     expect(byId('first-out')?.definition.zh).toContain('上游');
     expect(byId('full-house')?.definition.en).toContain('三带对');
@@ -124,6 +122,7 @@ describe('glossary data', () => {
 
     const bothDown = byId('both-down');
     expect(bothDown).toMatchObject({ group: 'finishingAndTribute', en: 'Both down', zh: '双下' });
+    expect(bothDown?.definition.en).toMatch(/^The two players of a team still holding cards/);
     expect(bothDown?.definition.en).toMatch(/not ranked against each other.*both pay tribute/);
     expect(bothDown?.definition.zh).toMatch(/不分名次.*两个人都要进贡/);
 
@@ -136,5 +135,23 @@ describe('glossary data', () => {
 
     expect(byId('return-tribute')?.definition.en).toMatch(/above 10.*smallest card/);
     expect(byId('return-tribute')?.definition.zh).toContain('就还最小的一张');
+    expect(byId('tribute')?.definition.zh).toContain('如果上一局是双下，双下的两个人都要进贡');
+  });
+
+  it('defines 下家 and 上家 in the game group, right after partner', () => {
+    const ids = GLOSSARY.map((entry) => entry.id);
+    const at = ids.indexOf('partner');
+    expect(ids.slice(at + 1, at + 3)).toEqual(['next-player', 'previous-player']);
+    const byId = (id: string) => GLOSSARY.find((entry) => entry.id === id);
+    expect(byId('next-player')).toMatchObject({ group: 'game', en: 'Next player', zh: '下家' });
+    expect(byId('previous-player')).toMatchObject({
+      group: 'game',
+      en: 'Previous player',
+      zh: '上家',
+    });
+    expect(byId('next-player')?.definition.en).toMatch(/right after you.*your right/);
+    expect(byId('next-player')?.definition.zh).toContain('右手边');
+    expect(byId('previous-player')?.definition.en).toMatch(/right before you, on your left/);
+    expect(byId('previous-player')?.definition.zh).toContain('左手边');
   });
 });

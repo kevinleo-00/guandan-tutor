@@ -196,14 +196,17 @@ describe('official rules (ticket 12)', () => {
     expect(zh).toMatch(/一样大，就按顺时针方向进贡.*上家/);
   });
 
-  it('lesson 8: return tribute has the smallest-card fallback and the edge cases', () => {
+  it('lesson 8: return tribute has the smallest-card fallback and labels the face-value reading as the app’s', () => {
     const en = allText(tribute, 'en');
     const zh = allText(tribute, 'zh');
-    expect(en).toMatch(/every card in your hand is above 10, return your smallest card/);
-    expect(en).toMatch(/even a level card or a wild card/);
-    expect(en).toMatch(/both returns follow the same rule/);
-    expect(zh).toContain('如果手里的牌全都比10大，就还最小的一张');
-    expect(zh).toContain('级牌和逢人配也可以');
+    expect(en).toMatch(/above 10.*smallest card/);
+    expect(zh).toMatch(/比10大.*最小的一张/);
+    // The level card / wild card case is our reading, so the text must say so.
+    expect(en).toMatch(/official rules don’t say.*This app goes by the number on the card/);
+    expect(zh).toMatch(/正式规则没有说级牌和逢人配怎么算，本应用按牌面点数算/);
+    expect(en).toContain('hearts 5');
+    expect(zh).toContain('红桃5');
+    expect(en).not.toMatch(/even a level card or a wild card/);
   });
 
   it('lesson 8: after a double tribute the player who paid the first-out player leads', () => {
@@ -212,9 +215,9 @@ describe('official rules (ticket 12)', () => {
     expect(en).toMatch(
       /After a double tribute, the player who paid the first-out player leads.*stronger card.*equal cards.*just after the first-out player/,
     );
-    expect(zh).toContain(
-      '由给头游进贡的人首出：贡牌不一样大时就是贡牌大的那个人；一样大时是头游的下家。',
-    );
+    expect(en).toContain('(the first-out player’s 下家)');
+    expect(en).not.toContain('(their 下家)');
+    expect(zh).toMatch(/双贡之后，由给头游进贡的人首出.*头游的下家/);
     expect(zh).not.toContain('双下之后');
   });
 
@@ -225,10 +228,41 @@ describe('official rules (ticket 12)', () => {
 
   it('lesson 8: new quizzes for the partner case and equal double tribute cards', () => {
     const partner = findQuiz(tribute, /partner was last/);
-    expect(partner.options[partner.answer]?.en).toMatch(/^Yes, to you, and you return a card/);
+    expect(partner.answer).toBe(1);
+    expect(partner.options[1]?.en).toMatch(/^Yes, to you/);
+    expect(partner.explanation.en).not.toMatch(/always/);
+    expect(partner.explanation.en).toMatch(/resist/);
+    expect(partner.explanation.zh).toContain('抗贡');
+
     const equal = findQuiz(tribute, /equal/);
-    expect(equal.options[equal.answer]?.en).toMatch(/just after the first-out player/);
-    expect(equal.options[equal.answer]?.zh).toContain('头游的下家');
+    expect(equal.answer).toBe(2);
+    expect(equal.options[2]?.en).toContain('下家');
+    expect(equal.options[2]?.zh).toContain('头游的下家');
+    // The right answer must not give itself away by being the longest option.
+    const longest = (locale: 'en' | 'zh') =>
+      Math.max(...equal.options.map((option) => option[locale].length));
+    expect(equal.options[2]?.en.length).toBeLessThan(longest('en'));
+    expect(equal.options[2]?.zh.length).toBeLessThan(longest('zh'));
+  });
+
+  it('lesson 8: the tip says who leads after a double tribute', () => {
+    const tip = tribute.blocks.find((b) => b.kind === 'tip');
+    expect(tip?.text.en).toMatch(/payer leads the first trick.*double tribute.*first-out player/);
+    expect(tip?.text.zh).toMatch(/进贡的人能换来首出.*双贡时是给头游进贡的那个人/);
+  });
+
+  it('lesson 8: the double tribute section shows the seating figure naming 上家 and 下家', () => {
+    const start = tribute.blocks.findIndex(
+      (b) => b.kind === 'heading' && b.text.en === 'Double tribute',
+    );
+    const end = tribute.blocks.findIndex(
+      (b) => b.kind === 'heading' && b.text.en === 'Return tribute',
+    );
+    const seating = tribute.blocks.slice(start, end).find((b) => b.kind === 'seating');
+    expect(seating?.caption?.en).toMatch(/上家.*clockwise|clockwise.*上家/);
+    expect(seating?.caption?.en).toContain('下家');
+    expect(seating?.caption?.zh).toMatch(/上家/);
+    expect(seating?.caption?.zh).toMatch(/顺时针/);
   });
 
   it('lesson 9: both teams at A, and no limit on tries at A', () => {
@@ -236,6 +270,9 @@ describe('official rules (ticket 12)', () => {
     const zh = allText(winningTheMatch, 'zh');
     expect(en).toMatch(/When both teams are at A, every deal is played at A/);
     expect(zh).toContain('如果两队都打到了A，每一局打的都是A');
+    expect(en).toMatch(/The first team to get past A.*partner not last, wins the match/);
+    expect(en).toContain('which team won the previous deal');
+    expect(zh).toContain('有人拿到头游，而且头游的搭档不是末游');
     expect(en).toMatch(/official rules have no limit on tries at A/);
     expect(zh).toContain('正式比赛规则对打A的次数没有限制');
     const quiz = findQuiz(winningTheMatch, /^Both teams are at A/);
