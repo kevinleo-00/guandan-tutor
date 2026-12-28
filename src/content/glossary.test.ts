@@ -77,6 +77,16 @@ describe('glossary data', () => {
     expect(wild?.definition.en).toContain('红桃级牌');
   });
 
+  it('states the rules RULES.md fixes for match, tribute and resisting tribute', () => {
+    const byId = (id: string) => GLOSSARY.find((entry) => entry.id === id);
+    expect(byId('match')?.definition.en).toMatch(/partner is not last/);
+    expect(byId('match')?.definition.zh).toContain('头游的搭档不是末游');
+    expect(byId('tribute')?.definition.en).toMatch(/second deal.*never a wild card/);
+    expect(byId('tribute')?.definition.zh).toContain('逢人配除外');
+    expect(byId('resisting-tribute')?.definition.en).toMatch(/previous first-out player leads/);
+    expect(byId('lead')?.zh).toBe('首出');
+  });
+
   it('names the partner 搭档 and gives 对家 as the other name', () => {
     const partner = GLOSSARY.find((entry) => entry.id === 'partner');
     expect(partner?.zh).toBe('搭档');

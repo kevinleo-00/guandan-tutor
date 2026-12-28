@@ -65,6 +65,24 @@ describe('GlossaryPage', () => {
     expect(within(zhWild).getByText('Wild card')).toHaveAttribute('lang', 'en');
   });
 
+  it('marks Chinese text inside English definitions as zh-CN', () => {
+    renderGlossary('en');
+    const wild = screen.getByRole('heading', { level: 3, name: 'Wild card · 逢人配' });
+    const row = wild.closest('li')!;
+    expect(within(row).getByText('红桃级牌')).toHaveAttribute('lang', 'zh-CN');
+    expect(row).toHaveTextContent('A hearts level card (红桃级牌); there are two.');
+  });
+
+  it('keeps the intro no larger than the definitions', () => {
+    renderGlossary('en');
+    const intro = screen.getByText(/Every Guandan word/);
+    expect(intro).not.toHaveClass('text-lg');
+    const row = screen
+      .getByRole('heading', { level: 3, name: 'Wild card · 逢人配' })
+      .closest('li')!;
+    expect(row.querySelector('p')).toHaveClass('text-base');
+  });
+
   it('re-renders in the other language and sets a localized document title', async () => {
     renderGlossary('en');
     expect(document.title).toBe('Glossary - Guandan Tutor');

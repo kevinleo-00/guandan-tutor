@@ -12,6 +12,27 @@ const INTRO: Localized = {
 /** `lang` values for names shown in the other language, so screen readers switch voice. */
 const HTML_LANG: Record<Locale, string> = { en: 'en', zh: 'zh-CN' };
 
+// Runs of Chinese characters and full-width punctuation.
+const CJK_RUN = /([\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]+)/;
+
+/** An English definition with each Chinese run tagged `lang="zh-CN"`; other locales pass through. */
+function Definition({ text, locale }: { text: string; locale: Locale }) {
+  if (locale !== 'en') return <p className="mt-1 text-base">{text}</p>;
+  return (
+    <p className="mt-1 text-base">
+      {text.split(CJK_RUN).map((part, i) =>
+        i % 2 === 1 ? (
+          <span key={i} lang={HTML_LANG.zh}>
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </p>
+  );
+}
+
 function TermName({ entry, locale }: { entry: GlossaryEntry; locale: Locale }) {
   const other: Locale = locale === 'en' ? 'zh' : 'en';
   return (
@@ -28,7 +49,7 @@ export function GlossaryPage() {
   return (
     <main className="mx-auto w-full max-w-content p-4">
       <h1 className="text-2xl font-bold">{t(HEADING)}</h1>
-      <p className="mt-2 text-lg">{t(INTRO)}</p>
+      <p className="mt-2">{t(INTRO)}</p>
       {GLOSSARY_GROUPS.map(({ group, title }) => {
         const headingId = `glossary-${group}`;
         return (
@@ -40,7 +61,7 @@ export function GlossaryPage() {
               {GLOSSARY.filter((entry) => entry.group === group).map((entry) => (
                 <li key={entry.id} className="list-row block">
                   <TermName entry={entry} locale={locale} />
-                  <p className="mt-1">{t(entry.definition)}</p>
+                  <Definition text={t(entry.definition)} locale={locale} />
                 </li>
               ))}
             </ul>

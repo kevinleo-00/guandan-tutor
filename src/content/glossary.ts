@@ -18,8 +18,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Guandan',
     zh: '掼蛋',
     definition: {
-      en: 'A climbing card game for 4 players in 2 teams, played with two decks and all four jokers (108 cards).',
-      zh: '四个人分成两队玩的扑克游戏，用两副牌加四张王，一共108张，大家轮流出更大的牌。',
+      en: 'A card game for 4 players in 2 teams, played with two decks plus all four jokers (108 cards). Players take turns, and each play must beat the one before it.',
+      zh: '四个人分成两队玩的扑克游戏，用两副牌加四张王，一共108张。大家轮流出牌，后出的要比前面的大。',
     },
   },
   {
@@ -48,7 +48,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Deal',
     zh: '一局',
     definition: {
-      en: 'One round of play: everyone is dealt 27 cards, and it ends when the finishing order is settled.',
+      en: 'Everything from dealing 27 cards to each player until the finishing order is settled. Also called 一副牌 in Chinese.',
       zh: '从每人发27张牌开始，打到名次排定为止，就是一局，也叫“一副牌”。',
     },
   },
@@ -58,8 +58,18 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Match',
     zh: '整场',
     definition: {
-      en: 'A series of deals that ends when one team wins a deal at level A.',
-      zh: '连续打很多局，直到有一队在打A时赢下一局，整场才结束。',
+      en: "A series of deals. A team at level A wins the match by winning a deal played at A, as long as the first-out player's partner is not last.",
+      zh: '连续打很多局组成一整场。打到A的队，要在打A的一局里赢，而且头游的搭档不是末游，才算过A，赢下整场。',
+    },
+  },
+  {
+    id: 'get-past-a',
+    group: 'game',
+    en: 'Get past A',
+    zh: '过A',
+    definition: {
+      en: "Winning a deal played at A with the first-out player's partner not last. It wins the match.",
+      zh: '在打A的一局里赢，而且头游的搭档不是末游，就算过A，赢下整场。',
     },
   },
   {
@@ -76,10 +86,30 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'lead',
     group: 'game',
     en: 'Lead',
-    zh: '出牌',
+    zh: '首出',
     definition: {
       en: 'The first play of a trick. The leader may play any combination.',
-      zh: '一轮里第一个出牌，也叫“首出”，可以出任何牌型。',
+      zh: '一轮里第一个出牌，可以出任何牌型。',
+    },
+  },
+  {
+    id: 'follow',
+    group: 'game',
+    en: 'Follow',
+    zh: '跟牌',
+    definition: {
+      en: 'Playing after the lead in a trick. You must play the same type with the same number of cards and beat the last play, or play a bomb that outranks it.',
+      zh: '首出之后接着出牌。要出同牌型、同张数而且更大的牌，或者出能压住它的炸弹。',
+    },
+  },
+  {
+    id: 'beat',
+    group: 'game',
+    en: 'Beat',
+    zh: '管上',
+    definition: {
+      en: 'To play on top of the last play with something stronger: a higher combination of the same type and size, or a bomb that outranks it.',
+      zh: '用更大的牌压住上家：同牌型、同张数而且更大，或者用能压住它的炸弹。',
     },
   },
   {
@@ -120,8 +150,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Level card',
     zh: '级牌',
     definition: {
-      en: "Any card whose rank matches this deal's level. Level cards rank above A and just below the jokers.",
-      zh: '点数和这一局所打的级相同的牌。级牌比A大，只比大小王小。',
+      en: "Any card whose rank matches this deal's level. Level cards rank above A and just below the jokers. In straights, tubes and plates it keeps its normal place.",
+      zh: '点数和这一局所打的级相同的牌。级牌比A大，只比大小王小。在顺子、三连对和钢板里，级牌还在原来的位置。',
     },
   },
   {
@@ -130,8 +160,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Wild card',
     zh: '逢人配',
     definition: {
-      en: 'A hearts level card (红桃级牌). It can stand in for any card except a joker.',
-      zh: '红桃级牌就是逢人配，可以当作除大小王以外的任何一张牌。',
+      en: 'A hearts level card (红桃级牌); there are two. It can stand in for any card except a joker, or be played as an ordinary level card.',
+      zh: '红桃级牌就是逢人配，一共两张。它可以当作除大小王以外的任何一张牌，也可以当普通级牌出。',
     },
   },
   {
@@ -150,8 +180,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Small joker',
     zh: '小王',
     definition: {
-      en: 'The weaker of the two kinds of joker. There are two, and as a single each beats every card except a big joker.',
-      zh: '两张小王，单张时只比大王小，比其他牌都大。',
+      en: 'The weaker joker. There are two. As a single, a small joker beats every card except a big joker.',
+      zh: '较小的王，一共两张。单张出时只比大王小，比其他牌都大。',
     },
   },
   {
@@ -160,8 +190,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Big joker',
     zh: '大王',
     definition: {
-      en: 'The stronger kind of joker and the strongest single card. There are two.',
-      zh: '两张大王，是单张里最大的牌。',
+      en: 'The stronger joker and the strongest single card. There are two.',
+      zh: '较大的王，一共两张，是单张里最大的牌。',
     },
   },
 
@@ -324,8 +354,28 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Tribute',
     zh: '进贡',
     definition: {
-      en: "At the start of a deal, the last player of the previous deal gives their strongest card to that deal's first-out player.",
-      zh: '新一局开始时，上一局的末游把手里最大的一张牌交给上一局的头游。',
+      en: "From the second deal on, before play starts, the last player of the previous deal gives their strongest card (never a wild card) to the previous deal's first-out player.",
+      zh: '从第二局开始，出牌之前，上一局的末游把手里最大的一张牌（逢人配除外）交给上一局的头游。',
+    },
+  },
+  {
+    id: 'single-tribute',
+    group: 'finishingAndTribute',
+    en: 'Single tribute',
+    zh: '单贡',
+    definition: {
+      en: 'One player pays tribute: the last player gives one card to the first-out player.',
+      zh: '只有末游一个人进贡，把一张牌交给头游。',
+    },
+  },
+  {
+    id: 'tribute-card',
+    group: 'finishingAndTribute',
+    en: 'Tribute card',
+    zh: '贡牌',
+    definition: {
+      en: 'The card handed over as tribute. Whoever receives it gives a return tribute.',
+      zh: '进贡时交出去的那张牌。收到贡牌的人要还贡。',
     },
   },
   {
@@ -334,8 +384,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Double tribute',
     zh: '双下',
     definition: {
-      en: 'Both players of one team finished third and last, so both of them pay tribute.',
-      zh: '同一队的两个人分别是三游和末游，两个人都要进贡。',
+      en: 'Both players of one team finished third and last, so both pay tribute (双贡). The stronger card goes to the first-out player, the other to the second-out player.',
+      zh: '同一队的两个人分别是三游和末游，叫双下，两个人都要进贡（也叫双贡）。大的贡牌给头游，小的给二游。',
     },
   },
   {
@@ -354,8 +404,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Resisting tribute',
     zh: '抗贡',
     definition: {
-      en: 'No tribute is paid because the paying side holds both big jokers between them.',
-      zh: '要进贡的一方手里一共有两张大王，就可以不进贡。',
+      en: 'No tribute is paid when the player who must pay holds both big jokers (in a double tribute, when the two payers hold both between them). The previous first-out player leads.',
+      zh: '要进贡的人自己有两张大王（双下时两个人加起来有两张大王），就不用进贡，由上一局的头游首出。',
     },
   },
 ];
