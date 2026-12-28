@@ -16,7 +16,7 @@
     "preview": "vite preview",
     "size": "node scripts/check-size.mjs",
     "e2e": "npm run build && playwright test",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run size && npm run e2e"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run size && playwright test"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

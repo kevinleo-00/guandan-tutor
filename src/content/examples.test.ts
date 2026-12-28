@@ -52,7 +52,9 @@ describe('lesson card examples agree with the rules engine', () => {
  * - `reads`: whether the cards read as `type`; the answer is `yes` or `no`.
  */
 type QuizCheck =
-  { kind: 'strongest' } | { kind: 'reads'; type: ComboType; yes: number; no: number };
+  | { kind: 'strongest' }
+  | { kind: 'tribute' }
+  | { kind: 'reads'; type: ComboType; yes: number; no: number };
 
 /** Keyed by `<lesson id>: <English question>`. Every quiz with cards and a level needs one. */
 const QUIZ_CHECKS: Record<string, QuizCheck> = {

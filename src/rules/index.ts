@@ -162,7 +162,8 @@ function shapeOf(cards: readonly Concrete[], level: Rank): Shape | undefined {
  *   by (type, strength).
  * - Readings are ordered by type, not by strength: types in ComboType order (non-bombs, then
  *   bomb, straightFlush, jokerBomb), strongest first within a type. So `[0]` is not the
- *   strongest reading, and bombs come after non-bombs. Pick a reading with `compare`.
+ *   strongest reading, and bombs come after non-bombs. To pick a reading, filter by type, or
+ *   compare readings to find the strongest.
  * - A natural five-card same-suit run reads only as a straight flush.
  * - A straight-flush shape that contains a wild card also reads as a plain straight, because
  *   the wild card can stand for a card of another suit.

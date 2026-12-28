@@ -2,7 +2,7 @@ import { cardName, parseCard, RANKS, type CardCode, type Rank, type Suit } from 
 import type { Locale, Localized } from '../../i18n';
 import { cardStrength, isWild, type Combo } from '../../rules';
 import type { DrillQuestion } from './generate';
-import { WILD_AS, WILD_RANK, WILD_SELF } from './strings';
+import { WILD_AS, WILD_MIXED, WILD_RANK, WILD_SELF } from './strings';
 
 const both = (f: (locale: Locale) => string): Localized => ({ en: f('en'), zh: f('zh') });
 
@@ -12,23 +12,28 @@ const both = (f: (locale: Locale) => string): Localized => ({ en: f('en'), zh: f
  * - wild cards playing as plain level cards (a level-rank bomb, a level card single, the hearts
  *   level card in a hearts straight flush) say so;
  * - in another bomb of one rank, only the rank they add (a third copy of a card can't exist);
- * - otherwise the exact card each one stands for, as the suit can matter (straight flushes).
+ * - otherwise the exact card each one stands for, as the suit can matter (straight flushes),
+ *   and when only one of two plays as itself, that one says so.
  */
 export function describeWilds(q: DrillQuestion): Localized | undefined {
   const count = q.wildAs.length;
   if (count === 0) return undefined;
   const wild: CardCode = `H${q.level}`;
   const name = (code: CardCode, l: Locale) => cardName(parseCard(code))[l];
-  const first = parseCard(q.wildAs[0]!);
-  const bombRank = q.play.type === 'bomb' && first.kind === 'suited' ? first.rank : undefined;
-  if (bombRank === q.level || q.wildAs.every((c) => c === wild)) {
-    return both((l) => WILD_SELF[l](name(wild, l), count));
+  // A bomb of the level rank uses its wild cards as themselves, so it never gets here.
+  const others = q.wildAs.filter((c) => c !== wild);
+  if (others.length === 0) return both((l) => WILD_SELF[l](name(wild, l), count));
+  const first = parseCard(others[0]!);
+  if (q.play.type === 'bomb' && first.kind === 'suited') {
+    return both((l) => WILD_RANK[l](name(wild, l), count, first.rank));
   }
-  if (bombRank) return both((l) => WILD_RANK[l](name(wild, l), count, bombRank));
+  if (others.length < count) {
+    return both((l) => WILD_MIXED[l](name(wild, l), name(others[0]!, l)));
+  }
   return both((l) =>
     WILD_AS[l](
       name(wild, l),
-      q.wildAs.map((c) => name(c, l)),
+      others.map((c) => name(c, l)),
     ),
   );
 }
