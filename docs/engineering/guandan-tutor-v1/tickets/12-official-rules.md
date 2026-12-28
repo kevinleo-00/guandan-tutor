@@ -11,10 +11,11 @@
 - `src/content/lessons/tribute.ts`
 - `src/content/lessons/winning-the-match.ts`
 - `src/content/lessons/play-and-scoring.test.ts` (only if its expectations name the changed text or quiz count)
-- `src/content/glossary.ts`, and its test only if the entry list changes
+- `GLOSSARY.md` and `src/content/glossary.ts` (they must change together: `src/content/glossary.test.ts` checks that every term in GLOSSARY.md matches the app glossary), and that test only if needed
 
 **Verify:**
 - `npm run typecheck && npm test -- src/content && npm run lint`
+- `npm run check`
 
 **Status:** ready-for-agent
 
@@ -32,7 +33,7 @@
 | Lesson 8 `tribute` | **Changes:** the partner case, the 双下 wording, double tribute with equal cards, the return fallback, and who leads with equal cards. |
 | Lesson 9 `winning-the-match` | **Changes:** add the both-teams-at-A case; state that the official rules have no limit on tries at A. |
 | `src/content/glossary.ts` | **Changes:** the double tribute entry, a new 双下 (both down) entry, official names on the finishing entries, the return tribute fallback. |
-| `GLOSSARY.md` | Already updated in the rules amendment PR; glossary.ts must match it. |
+| `GLOSSARY.md` | **Changes:** the same entries as glossary.ts. The proposed text is in PR #11's description (the GLOSSARY.md diff that was taken out of that PR). |
 | Rules engine `src/rules` | No change. It never models tribute, finishing or levels. It already reads a natural same-suit run only as a straight flush, and a wild-filled run as either a straight or a straight flush, which matches the amended RULES.md "Straight flush" section and its tests. |
 | Practice drill `src/features/practice` (PR #10) | No change. It only asks "can it beat?" through `compare`. Its generator deliberately avoids accidental natural straight flushes, which matches the straight flush rule. |
 
@@ -56,12 +57,13 @@ Lesson 9 `winning-the-match`
 - [ ] The variants tip states that the official rules have no limit on tries at A; some groups add a "three tries" rule, so agree on house rules first.
 
 Glossary `src/content/glossary.ts`
-- [ ] The `double-tribute` entry is renamed to 双贡 / Double tribute, with the definition from GLOSSARY.md (one team went first and second; both 双下 players pay; stronger card to first out; equal cards go clockwise).
-- [ ] A new `both-down` entry (双下 / Both down) in the finishing and tribute group, with the definition from GLOSSARY.md.
+- [ ] The `double-tribute` entry is renamed to 双贡 / Double tribute, with this definition (one team went first and second; both 双下 players pay; stronger card to first out; equal cards go clockwise).
+- [ ] A new `both-down` entry (双下 / Both down) in the finishing and tribute group: the two players of a team still holding cards when the other team went first and second; not ranked against each other; both pay tribute.
 - [ ] The first-out and last entries mention the official names 上游 and 下游.
 - [ ] The full-house entry mentions the official name 三带对.
 - [ ] The return-tribute entry adds the smallest-card fallback.
-- [ ] Glossary text matches GLOSSARY.md and RULES.md in both languages.
+- [ ] `GLOSSARY.md` gets the same changes: 三带对 on full house, 上游/下游 on the finishing entry, a new **Both down / 双下** entry, double tribute renamed to **Double tribute / 双贡** with the equal-cards rule, and the return tribute fallback.
+- [ ] Glossary text matches GLOSSARY.md and RULES.md in both languages, and `src/content/glossary.test.ts` passes.
 
 All
 - [ ] Every new or changed string is written natively in both languages, and every claim matches the amended RULES.md.
