@@ -11,6 +11,7 @@ import {
   describeWilds,
   displayOrder,
   generateQuestion,
+  useMediaQuery,
   type DrillQuestion,
 } from '../features/practice';
 import {
@@ -42,10 +43,14 @@ const CELEBRATE_EVERY = 5;
 
 /**
  * Rows of this many cards or more overlap. Five medium cards side by side need 304px, more than
- * a 360px phone leaves inside the page and box padding; overlapped, even 10 cards need only
- * 308px, which the phone padding below (12px + 12px on each side) leaves room for.
+ * a phone below the sm breakpoint leaves inside the page and box padding, so there rows of 5
+ * overlap too; wider screens spread them out like rows of 4. Ten overlapped cards need 308px:
+ * with the usual 16px page padding, the box's 8px side padding on phones leaves 312px at 360px.
  */
-const OVERLAP_FROM = 5;
+const OVERLAP_FROM = 6;
+const PHONE_OVERLAP_FROM = 5;
+/** Tailwind's sm breakpoint. */
+const SM_UP = '(min-width: 640px)';
 
 const defaultGenerate = () => generateQuestion(Math.random);
 
@@ -62,12 +67,13 @@ function LessonLink({ id }: { id: LessonId }) {
 function Hand({ label, combo, level }: { label: string; combo: Combo; level: Rank }) {
   const cards = displayOrder(combo, level);
   const headingId = useId();
+  const overlapFrom = useMediaQuery(SM_UP) ? OVERLAP_FROM : PHONE_OVERLAP_FROM;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">
       <h2 id={headingId} className="text-sm font-bold">
         {label}
       </h2>
-      <CardRow cards={cards} level={level} overlap={cards.length >= OVERLAP_FROM} />
+      <CardRow cards={cards} level={level} overlap={cards.length >= overlapFrom} />
     </section>
   );
 }
@@ -181,7 +187,7 @@ export function PracticePage({
   const review = t(REVIEW);
 
   return (
-    <main className="mx-auto flex w-full max-w-content flex-col gap-4 px-3 py-4 sm:p-4">
+    <main className="mx-auto flex w-full max-w-content flex-col gap-4 p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-2xl font-bold">{t(TITLE)}</h1>
@@ -205,7 +211,7 @@ export function PracticePage({
         </div>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-box bg-base-200 p-3 shadow-sm sm:p-6">
+      <section className="flex flex-col gap-4 rounded-box bg-base-200 px-2 py-3 shadow-sm sm:p-6">
         <span className="badge badge-accent badge-lg font-bold">{t(LEVEL)(question.level)}</span>
         <Hand label={t(ON_TABLE)} combo={question.onTable} level={question.level} />
         <Hand label={t(YOUR_PLAY)} combo={question.play} level={question.level} />

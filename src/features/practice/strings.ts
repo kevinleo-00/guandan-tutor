@@ -87,29 +87,33 @@ export const BOMB_NAME: Localized<(name: string, cards: number) => string> = {
   en: (name, cards) => `${name} (${cards} cards)`,
   zh: (name, cards) => `${name}（${cards}张）`,
 };
-/** What the wild cards stand for, named with `cardName`: one or two wild cards. */
+/** The exact card each of one or two wild cards stands for, named with `cardName`. */
 export const WILD_AS: Localized<(wild: string, as: readonly string[]) => string> = {
   en: (wild, as) =>
     as.length === 1
       ? `The wild card (${wild}) counts as the ${as[0]}.`
-      : `The two wild cards (${wild}) count as the ${as.join(' and the ')}.`,
+      : `Both wild cards (${wild}) count as the ${as.join(' and the ')}.`,
   zh: (wild, as) =>
     as.length === 1
       ? `逢人配（${wild}）当作${as[0]}。`
       : `两张逢人配（${wild}）当作${as.join('和')}。`,
 };
 /** A bomb of one rank: only the rank matters, as a third copy of a card can't exist. */
-export const WILD_RANK: Localized<(wilds: readonly string[], rank: string) => string> = {
-  en: (wilds, rank) =>
-    wilds.length === 1
-      ? `The wild card ${wilds[0]} counts as ${rank === 'A' || rank === '8' ? 'an' : 'a'} ${rank}.`
-      : `The wild cards ${wilds.join(' ')} count as ${rank}s.`,
-  zh: (wilds, rank) =>
-    wilds.length === 1 ? `逢人配${wilds[0]}当作${rank}。` : `两张逢人配都当作${rank}。`,
+export const WILD_RANK: Localized<(wild: string, count: number, rank: string) => string> = {
+  en: (wild, count, rank) =>
+    count === 1
+      ? `The wild card (${wild}) counts as ${rank === 'A' || rank === '8' ? 'an' : 'a'} ${rank}.`
+      : `Both wild cards (${wild}) count as ${rank}.`,
+  zh: (wild, count, rank) =>
+    count === 1 ? `逢人配（${wild}）当作${rank}。` : `两张逢人配（${wild}）都当作${rank}。`,
 };
-/** The hearts level card standing for itself, for example in a hearts straight flush. */
-export const WILD_SELF: Localized<(wild: string) => string> = {
-  en: (wild) => `The wild card ${wild} plays as itself here.`,
-  zh: (wild) => `逢人配${wild}在这里就当它本身。`,
+/** Wild cards playing as plain level cards, for example in a level-rank bomb. */
+export const WILD_SELF: Localized<(wild: string, count: number) => string> = {
+  en: (wild, count) =>
+    count === 1
+      ? `The wild card (${wild}) plays as itself here.`
+      : `Both wild cards (${wild}) play as themselves here.`,
+  zh: (wild, count) =>
+    count === 1 ? `逢人配（${wild}）在这里就当它本身。` : `两张逢人配（${wild}）在这里都当它本身。`,
 };
 export const NEXT: Localized = { en: 'Next question', zh: '下一题' };

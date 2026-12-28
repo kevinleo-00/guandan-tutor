@@ -1,43 +1,30 @@
 import { cardName, parseCard, RANKS, type CardCode, type Rank, type Suit } from '../../cards';
-import type { Localized } from '../../i18n';
+import type { Locale, Localized } from '../../i18n';
 import { cardStrength, isWild, type Combo } from '../../rules';
 import type { DrillQuestion } from './generate';
 import { WILD_AS, WILD_RANK, WILD_SELF } from './strings';
 
-const SUIT_SYMBOL: Record<Suit, string> = { S: '♠', H: '♥', C: '♣', D: '♦' };
-
-/** A short card label: "7♥" / "♥7". Jokers use their full name. */
-export function shortName(code: CardCode): Localized {
-  const card = parseCard(code);
-  if (card.kind === 'joker') return cardName(card);
-  const symbol = SUIT_SYMBOL[card.suit];
-  return { en: `${card.rank}${symbol}`, zh: `${symbol}${card.rank}` };
-}
-
-const both = (f: (locale: 'en' | 'zh') => string): Localized => ({ en: f('en'), zh: f('zh') });
+const both = (f: (locale: Locale) => string): Localized => ({ en: f('en'), zh: f('zh') });
 
 /**
- * The feedback line about the play's wild cards, or undefined without any:
- * - in a bomb of one rank, only the rank they add (a third copy of a card can't exist);
- * - a lone wild card standing for itself (the hearts level card in a hearts straight flush);
+ * The feedback line about the play's wild cards, or undefined without any. Cards are named with
+ * `cardName`, the wild card once:
+ * - wild cards playing as plain level cards (a level-rank bomb, a level card single, the hearts
+ *   level card in a hearts straight flush) say so;
+ * - in another bomb of one rank, only the rank they add (a third copy of a card can't exist);
  * - otherwise the exact card each one stands for, as the suit can matter (straight flushes).
  */
 export function describeWilds(q: DrillQuestion): Localized | undefined {
-  if (q.wildAs.length === 0) return undefined;
+  const count = q.wildAs.length;
+  if (count === 0) return undefined;
   const wild: CardCode = `H${q.level}`;
+  const name = (code: CardCode, l: Locale) => cardName(parseCard(code))[l];
   const first = parseCard(q.wildAs[0]!);
-  if (q.play.type === 'bomb' && first.kind === 'suited') {
-    return both((l) =>
-      WILD_RANK[l](
-        q.wildAs.map(() => shortName(wild)[l]),
-        first.rank,
-      ),
-    );
+  const bombRank = q.play.type === 'bomb' && first.kind === 'suited' ? first.rank : undefined;
+  if (bombRank === q.level || q.wildAs.every((c) => c === wild)) {
+    return both((l) => WILD_SELF[l](name(wild, l), count));
   }
-  if (q.wildAs.length === 1 && q.wildAs[0] === wild) {
-    return both((l) => WILD_SELF[l](shortName(wild)[l]));
-  }
-  const name = (code: CardCode, l: 'en' | 'zh') => cardName(parseCard(code))[l];
+  if (bombRank) return both((l) => WILD_RANK[l](name(wild, l), count, bombRank));
   return both((l) =>
     WILD_AS[l](
       name(wild, l),

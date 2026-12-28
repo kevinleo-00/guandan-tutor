@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CardCode, Rank } from '../../cards';
 import { classify } from '../../rules';
 import { bestReading } from './generate';
-import { describeWilds, displayOrder, shortName } from './display';
+import { describeWilds, displayOrder } from './display';
 import { generateQuestion } from './generate';
 
 /** The cards of the strongest reading, in display order. */
@@ -36,13 +36,6 @@ describe('displayOrder', () => {
   });
 });
 
-describe('shortName', () => {
-  it('writes the rank and suit symbol, suit first in Chinese', () => {
-    expect(shortName('H7')).toEqual({ en: '7♥', zh: '♥7' });
-    expect(shortName('S10')).toEqual({ en: '10♠', zh: '♠10' });
-  });
-});
-
 describe('describeWilds', () => {
   it('describes every generated play with wild cards, and names only the rank in bombs', () => {
     let seed = 0;
@@ -52,8 +45,11 @@ describe('describeWilds', () => {
       const line = describeWilds(q);
       expect(line === undefined).toBe(q.wildAs.length === 0);
       if (line && q.play.type === 'bomb') {
-        expect(line.en).toMatch(/^The wild cards? .+ counts? as (an? )?[0-9JQKA]+s?\.$/);
-        expect(line.en).not.toMatch(/ of (spades|hearts|clubs|diamonds)/);
+        expect(line.en).toMatch(
+          /^(The wild card|Both wild cards) \(.+\) (counts? as (an? )?[0-9JQKA]+|plays? as (itself|themselves) here)\.$/,
+        );
+        // Past the wild card's own name, a bomb line never names a suit.
+        expect(line.en.replace(/\(.+?\)/, '')).not.toMatch(/ of (spades|hearts|clubs|diamonds)/);
       }
     }
   });

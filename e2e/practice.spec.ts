@@ -96,6 +96,19 @@ for (const viewport of VIEWPORTS) {
       expect(longest.has(5)).toBe(true);
     });
 
+    test('a card row has room for 10 overlapped cards, with the page padding of other pages', async ({
+      page,
+    }) => {
+      await page.goto('./#/practice');
+      // Same 16px page padding as the other pages.
+      expect(
+        await page.evaluate<string>("getComputedStyle(document.querySelector('main')).paddingLeft"),
+      ).toBe('16px');
+      // 10 overlapped medium cards in a CardRow need 308px (28px padding + 10 x 28px visible).
+      const row = page.getByRole('region', { name: 'On the table' }).getByRole('list');
+      expect((await row.boundingBox())!.width).toBeGreaterThanOrEqual(308);
+    });
+
     test('switching language keeps the current question and score', async ({ page }) => {
       await page.goto('./#/practice');
       await page.getByRole('button', { name: 'Yes' }).click();

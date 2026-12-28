@@ -163,21 +163,38 @@ describe('PracticePage', () => {
     expect(feedback.getByText('Your play: Bomb (5 cards)')).toBeInTheDocument();
     expect(feedback.getByText("Beats it: it's a bigger bomb.")).toBeInTheDocument();
     // In a bomb of one rank only the rank matters: a third copy of a card can't exist.
-    expect(feedback.getByText('The wild card 7♥ counts as a 9.')).toBeInTheDocument();
+    expect(feedback.getByText('The wild card (7 of hearts) counts as a 9.')).toBeInTheDocument();
   });
 
   const NINES_BOMB = question('7', ['S5', 'D5', 'C5', 'H5'], ['S9', 'D9', 'C9', 'H7', 'D9']);
   const KINGS_BOMB = question('7', ['S5', 'D5', 'C5', 'H5'], ['SK', 'DK', 'CK', 'H7', 'HK', 'H7']);
+  const LEVEL_BOMB = question('7', ['S5', 'D5', 'C5', 'H5'], ['S7', 'C7', 'D7', 'S7', 'H7']);
   /** Hearts 5 to 9 at level 7: the wild card completes the straight flush as itself. */
   const SELF = question('7', ['S3', 'D3'], ['H5', 'H6', 'H7', 'H8', 'H9']);
+  const LEVEL_PAIR = question('3', ['S9', 'D9'], ['H3', 'H3']);
+  const TWO_IN_STRAIGHT = question(
+    '7',
+    ['S4', 'D5', 'C6', 'S7', 'D8'],
+    ['D9', 'C10', 'SJ', 'H7', 'H7'],
+  );
 
   it.each<[Locale, string, DrillQuestion]>([
-    ['en', 'The wild card 7♥ counts as a 9.', NINES_BOMB],
-    ['zh', '逢人配♥7当作9。', NINES_BOMB],
-    ['en', 'The wild cards 7♥ 7♥ count as Ks.', KINGS_BOMB],
-    ['zh', '两张逢人配都当作K。', KINGS_BOMB],
-    ['en', 'The wild card 7♥ plays as itself here.', SELF],
-    ['zh', '逢人配♥7在这里就当它本身。', SELF],
+    ['en', 'The wild card (7 of hearts) counts as a 9.', NINES_BOMB],
+    ['zh', '逢人配（红桃7）当作9。', NINES_BOMB],
+    ['en', 'Both wild cards (7 of hearts) count as K.', KINGS_BOMB],
+    ['zh', '两张逢人配（红桃7）都当作K。', KINGS_BOMB],
+    ['en', 'The wild card (7 of hearts) plays as itself here.', LEVEL_BOMB],
+    ['zh', '逢人配（红桃7）在这里就当它本身。', LEVEL_BOMB],
+    ['en', 'The wild card (7 of hearts) plays as itself here.', SELF],
+    ['zh', '逢人配（红桃7）在这里就当它本身。', SELF],
+    ['en', 'Both wild cards (3 of hearts) play as themselves here.', LEVEL_PAIR],
+    ['zh', '两张逢人配（红桃3）在这里都当它本身。', LEVEL_PAIR],
+    [
+      'en',
+      'Both wild cards (7 of hearts) count as the Queen of spades and the King of spades.',
+      TWO_IN_STRAIGHT,
+    ],
+    ['zh', '两张逢人配（红桃7）当作黑桃Q和黑桃K。', TWO_IN_STRAIGHT],
   ])('in %s says "%s"', async (locale, line, q) => {
     expect(SELF.play.type).toBe('straightFlush');
     const { user } = renderPage([q], locale);
@@ -190,14 +207,6 @@ describe('PracticePage', () => {
     await user.click(screen.getByRole('button', { name: 'Yes' }));
     expect(
       within(liveRegion()).getByText('The wild card (7 of hearts) counts as the 7 of spades.'),
-    ).toBeInTheDocument();
-  });
-
-  it('names what two wild cards stand for outside bombs, in Chinese too', async () => {
-    const { user } = renderPage([question('3', ['S9', 'D9'], ['H3', 'H3'])], 'zh');
-    await user.click(screen.getByRole('button', { name: '能' }));
-    expect(
-      within(liveRegion()).getByText('两张逢人配（红桃3）当作黑桃3和梅花3。'),
     ).toBeInTheDocument();
   });
 
@@ -222,12 +231,40 @@ describe('PracticePage', () => {
     ]);
   });
 
-  it('overlaps rows of 5 or more cards so they fit one line on a phone', () => {
+  /** Pretends the screen is at least the sm breakpoint (640px) wide, or not. */
+  function screenIsWide(wide: boolean) {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query === '(min-width: 640px)' && wide,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+  }
+
+  const rowOverlaps = (region: string) =>
+    within(screen.getByRole('region', { name: region }))
+      .getByRole('list')
+      .getAttribute('data-overlap');
+
+  it('overlaps rows of 5 or more cards on a phone so they fit one line', () => {
+    screenIsWide(false);
     renderPage([question('9', ['S3', 'D4', 'C5', 'H6', 'S7'], ['S9', 'C9'])]);
-    const row = (region: string) =>
-      within(screen.getByRole('region', { name: region })).getByRole('list');
-    expect(row('On the table')).toHaveAttribute('data-overlap', 'true');
-    expect(row('Your play')).toHaveAttribute('data-overlap', 'false');
+    expect(rowOverlaps('On the table')).toBe('true');
+    expect(rowOverlaps('Your play')).toBe('false');
+    vi.unstubAllGlobals();
+  });
+
+  it('spreads 5-card rows out on wider screens, and still overlaps longer ones', () => {
+    screenIsWide(true);
+    renderPage([
+      question('9', ['S3', 'D4', 'C5', 'H6', 'S7'], ['SK', 'DK', 'CK', 'HK', 'SK', 'DK']),
+    ]);
+    expect(rowOverlaps('On the table')).toBe('false');
+    expect(rowOverlaps('Your play')).toBe('true');
+    vi.unstubAllGlobals();
   });
 
   it('keeps the feedback text in a status region, with the next button outside it', async () => {

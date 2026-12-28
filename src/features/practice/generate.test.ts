@@ -9,7 +9,13 @@ import {
   type BeatReason,
   type Combo,
 } from '../../rules';
-import { bestReading, CASES, generateQuestion, type DrillQuestion } from './generate';
+import {
+  bestReading,
+  CASES,
+  generateQuestion,
+  wildSubstitution,
+  type DrillQuestion,
+} from './generate';
 
 /** mulberry32: a tiny seeded PRNG, so every run sees the same questions. */
 function seeded(seed: number): () => number {
@@ -145,11 +151,12 @@ describe('wild cards in generated questions', () => {
     }
   });
 
-  it('names two different cards for two wild cards', () => {
+  it('names two different cards for two wild cards, unless both play as themselves', () => {
     const pairs = questions.filter((q) => q.wildAs.length === 2);
     expect(pairs.length).toBeGreaterThan(10);
     for (const q of pairs) {
-      if (q.wildAs[0] !== q.wildAs[1]) continue;
+      // Both playing as themselves is fine: two decks hold two hearts level cards.
+      if (q.wildAs[0] !== q.wildAs[1] || isWild(q.wildAs[0]!, q.level)) continue;
       // The same card twice only where any other card would be a third copy (two decks).
       const sub = q.wildAs[0]!;
       const rank = sub.slice(1);
@@ -212,6 +219,35 @@ describe('wild cards in generated questions', () => {
         expect(() => CASES[kind](seeded(seed), RANKS[seed % 13]!)).not.toThrow();
       }
     }
+  });
+});
+
+describe('wildSubstitution', () => {
+  /** The reading of `cards` at level 7 with this type and strength. */
+  const reading = (cards: CardCode[], type: Combo['type'], strength: number) => {
+    const found = classify(cards, '7').find((r) => r.type === type && r.strength === strength);
+    expect(found, `${type} ${strength}`).toBeDefined();
+    return found!;
+  };
+
+  it.each<[string, CardCode[], Combo['type'], number, CardCode[]]>([
+    ['a lone wild card as a level card', ['H7'], 'single', 13, ['H7']],
+    ['a lone wild card as an A', ['H7'], 'single', 12, ['SA']],
+    ['two wild cards as a level pair', ['H7', 'H7'], 'pair', 13, ['H7', 'H7']],
+    ['two wild cards as a pair of Ks', ['H7', 'H7'], 'pair', 11, ['SK', 'HK']],
+    ['a wild card as the 7 in a straight', ['D3', 'C4', 'S5', 'S6', 'H7'], 'straight', 7, ['H7']],
+    [
+      'a hearts straight flush at the level rank',
+      ['H5', 'H6', 'H7', 'H8', 'H9'],
+      'straightFlush',
+      9,
+      ['H7'],
+    ],
+    ['a spades straight flush', ['S3', 'S4', 'S5', 'S6', 'H7'], 'straightFlush', 7, ['S7']],
+    ['a level-rank bomb', ['S7', 'C7', 'D7', 'S7', 'H7'], 'bomb', 13, ['H7']],
+    ['a bomb of 9s', ['S9', 'C9', 'D9', 'S9', 'H7'], 'bomb', 7, ['H9']],
+  ])('%s', (_, cards, type, strength, expected) => {
+    expect(wildSubstitution(reading(cards, type, strength), '7')).toEqual(expected);
   });
 });
 

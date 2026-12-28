@@ -331,20 +331,21 @@ function draft(rng: Rng, level: Rank): Draft {
   return CASES[kind](rng, level);
 }
 
-/** Every suited card in a fixed order, the wild card itself last. */
+/** Every suited card in a fixed order, the wild card itself first. */
 function substitutes(level: Rank): CardCode[] {
   const natural = RANKS.flatMap((rank) => SUITS.map((suit): CardCode => `${suit}${rank}`)).filter(
     (c) => !isWild(c, level),
   );
-  return [...natural, `H${level}`];
+  return [`H${level}`, ...natural];
 }
 
+const SEQUENCES: ReadonlySet<ComboType> = new Set(['straight', 'tube', 'plate', 'straightFlush']);
+
 /**
- * What each wild card stands for in `reading`, in card order: the first substitution (preferring
- * two different cards, then one within two decks) whose cards read as exactly that type and
- * strength. A wild card never
- * stands for a joker, and stands for itself only when nothing else works (for example the
- * hearts level card completing a hearts straight flush at its own rank).
+ * What each wild card stands for in `reading`, in card order: the first substitution whose cards
+ * read as exactly that type and strength. The wild card itself (playing as a plain level card)
+ * is tried first, then every other suited card; never a joker. Two wild cards prefer two
+ * different cards (unless both play as themselves), then a hand within two decks.
  */
 export function wildSubstitution(reading: Combo, level: Rank): CardCode[] {
   const slots = reading.cards.flatMap((c, i) => (isWild(c, level) ? [i] : []));
@@ -360,8 +361,23 @@ export function wildSubstitution(reading: Combo, level: Rank): CardCode[] {
         cardStrength(hand[0]!, level) === reading.strength
       );
     }
-    return classify(hand, level).some(
-      (r) => r.type === reading.type && r.strength === reading.strength,
+    const readsAs = (cards: CardCode[], at: Rank) =>
+      classify(cards, at).some((r) => r.type === reading.type && r.strength === reading.strength);
+    const wild: CardCode = `H${level}`;
+    if (!hand.includes(wild)) return readsAs(hand, level);
+    // The wild card as itself must count as a plain hearts level card, but `classify` would read
+    // it as wild again. Sequences are compared by natural rank whatever the level, so read them
+    // at another level where no card is wild; elsewhere suits don't matter, so read the level
+    // card in another suit.
+    if (SEQUENCES.has(reading.type)) {
+      const other = RANKS.find((r) => r !== level && !hand.includes(`H${r}`))!;
+      return readsAs(hand, other);
+    }
+    return (['S', 'C', 'D'] as const).some((suit) =>
+      readsAs(
+        hand.map((c): CardCode => (c === wild ? `${suit}${level}` : c)),
+        level,
+      ),
     );
   };
   // Preferences, dropped one at a time: two wild cards name two different cards, and the hand
@@ -378,7 +394,7 @@ export function wildSubstitution(reading: Combo, level: Rank): CardCode[] {
         return (!twoDecks || withinTwoDecks(hand)) && matches(hand) ? chosen : undefined;
       }
       for (const sub of subs) {
-        if (distinct && chosen.includes(sub)) continue;
+        if (distinct && sub !== subs[0] && chosen.includes(sub)) continue;
         const next = [...hand];
         next[slots[k]!] = sub;
         const found = search(next, k + 1, [...chosen, sub]);
