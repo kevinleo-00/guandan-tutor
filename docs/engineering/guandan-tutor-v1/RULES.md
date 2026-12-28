@@ -2,7 +2,9 @@
 
 The single source of truth for what the app teaches. The rules engine (`src/rules/`) and every lesson must agree with this file. If they disagree, this file wins, and changing it needs owner sign-off.
 
-Guandan has regional variants. v1 teaches the widely used standard rules (the same core as common tournament rules) and leaves out house variants. Where a variant is common, a lesson may mention it in one sentence, but the engine implements only what is written here.
+Guandan has regional variants. v1 teaches the widely used standard rules and leaves out house variants. Where a variant is common, a lesson may mention it in one sentence, but the engine implements only what is written here.
+
+**Official source (owner decision, 2026-12-27):** where this file was silent or ambiguous, it follows China's official competition rules, 《竞技掼蛋竞赛规则（试行）》 (Competitive Guandan Rules, trial edition), approved by 国家体育总局棋牌运动管理中心 (the General Administration of Sport's Chess and Card Sports Administration Center), preface dated 2022-09-08, 10 chapters and 57 articles, published by 人民体育出版社 (ISBN 9787500962250). It is the newest official edition we could find. Citations like "Art. 10.3" refer to it. We read it in two public reprints: [52hrtt](https://www.52hrtt.com/klln/n/w/info/F1702965842341) (abridged) and [lingti](https://hy.lingti.com/rules/jingji-guandan-2022). The official text calls the finishing places 上游 / 二游 / 三游 / 下游. This app uses the everyday names 头游 / 二游 / 三游 / 末游, which mean the same places.
 
 ## Table
 
@@ -72,23 +74,40 @@ Bomb order, low to high:
 
 ## End of a deal
 
-- Players who empty their hands are ranked in order: **first out (头游)**, **second out (二游)**, **third out (三游)**, **last (末游)**. The deal ends when only one player still holds cards, or when both players on one team are out.
-- The team of the first-out player wins the deal and moves its level up:
+- Players who empty their hands are ranked in order: **first out (头游)**, **second out (二游)**, **third out (三游)**, **last (末游)**. The deal ends when three players are out, or as soon as both players on one team are out (Art. 8.1.4).
+- **First and second on one team (双下):** the deal stops at once, and the two players still holding cards are not ranked against each other. They are together **双下 (both down)**: there is no third out, and for tribute both count as last (Art. 2.10, Art. 8.1.4, Art. 10.3).
+- Only the team of the first-out player moves up (Art. 2.12):
   - partner second out: +3 levels
   - partner third out: +2 levels
   - partner last: +1 level
-- A level never goes above A.
+- The next deal is played at the level the first-out player's team just reached (Art. 2.14). The first deal of a match is played at 2.
+- A level never goes above A, and A must be played: a team cannot skip past A (Art. 2.13 "A级必打").
 
 ## Winning the match
 
-- A team at level A wins the match by winning a deal played at A where the partner of the first-out player is **not** last (so first+second or first+third).
-- The "three failed attempts at A" rule and other variants are out of scope for v1.
+- **Getting past A (过A):** a team whose level is A wins the match when, in a deal played at A, one of its players is first out and the partner is **not** last, so first+second or first+third (Art. 2.13, Art. 12.1).
+- **Both teams at A:** the deal is played at A, so both teams are "playing A". Either team wins the match by getting past A in that deal; it does not matter which team set the level. The official text defines getting past A only by the deal being at A and the finishing places, with no own-level condition. This is our reading of Art. 2.13, because the text has no clause that addresses this case directly.
+- A team at A that wins a deal played at the other team's lower level does not win the match. It cannot go above A, so it plays the next deal at A.
+- **No "three failed attempts at A" rule:** the official rules have no limit on attempts at A and no drop back to 2 (no such clause in Art. 2, 8 or 12). Some local events add one. The app mentions only that variants exist.
+- Matches limited by time or by number of deals (Art. 12) are out of scope.
 
 ## Tribute (from the second deal on)
 
-- **Single tribute:** the last player of the previous deal gives their single strongest card to the previous first-out player. Wild cards (hearts level cards) are never given as tribute.
-- **Double tribute (双下):** when both players of one team were third and last, both give tribute. The stronger tribute card goes to the first-out player, the other to the second-out player.
-- **Return tribute (还贡):** each player who receives a tribute gives back one card of rank 10 or lower to the player who paid them.
-- **Resisting tribute (抗贡):** if the paying side holds both big jokers between them, no tribute is paid.
-- **Who leads:** the player who gave tribute leads the first trick (in double tribute, whoever gave the stronger card). If tribute was resisted, the previous first-out player leads.
-- In the first deal there is no tribute; a randomly chosen player leads.
+- **Single tribute (单贡):** the last player (末游) of the previous deal gives their single strongest card to the previous first-out player (头游). Wild cards (hearts level cards) are never given as tribute (Art. 10.2).
+- **First out and last are partners:** single tribute is still paid. The last player gives tribute to their own partner, and the partner returns a card, in the usual way (Art. 10.2 names the last player and the first-out player with no exception for partners; Art. 2.12 confirms this finish, "搭档下游，升一级"). This is our literal reading, because the text has no clause that addresses partners directly.
+- **Double tribute (双贡):** when one team took first and second, both 双下 players give tribute. The first-out player takes the stronger tribute card, and the first-out player's partner takes the weaker one (Art. 10.3).
+- **Double tribute with equal cards:** tribute goes clockwise. Each payer gives to the winner sitting clockwise from them, which is the player just before them in turn order (their 上家) (Art. 10.3 "若牌点相同，则按顺时针方向进贡").
+- **Return tribute (还贡):** each player who receives a tribute gives back one card of rank 10 or lower to the player who paid them. If every card in their hand is above 10, they give back their smallest card (Art. 10.2, Art. 10.3).
+- **Resisting tribute (抗贡)** (Art. 10.4 "下游或双下方在进贡前抓到两个大王"):
+  - single tribute: no tribute if **the last player alone** holds both big jokers. The partner's cards don't count.
+  - double tribute: no tribute if **the two 双下 players together** hold both big jokers. One each counts.
+- **Who leads the first trick:**
+  - single tribute: the player who paid it (Art. 10.2).
+  - double tribute: the player who paid the first-out player, after the returns. With unequal cards that is whoever gave the stronger card; with equal cards it is the first-out player's 下家, the player who sits just after them in turn order (Art. 10.3).
+  - resisted tribute: the previous first-out player (Art. 10.4).
+- **First deal:** no tribute. The official rules choose the first leader by a cut card (Art. 7.1.2); the app simplifies this to "a randomly chosen player leads".
+
+## Straight flush
+
+- Any five consecutive ranks of one suit, with no wild cards, are a straight flush, which is a bomb (Art. 3.9 "同花顺：花色相同的顺子"). The engine reads such a run only as a straight flush. The official text has no clause about playing it as a plain straight, and since a straight flush beats every straight, playing it as one would never matter.
+- A run that uses a wild card can be declared as either a straight or a straight flush (Art. 5.2: the wild card is placed at the slot it fills, and the player names the combination when needed).

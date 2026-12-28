@@ -48,6 +48,7 @@ Write scopes within each wave are disjoint (checked).
 | 09 | Content - lessons 4-5 | blocked | - | - |
 | 10 | Content - lessons 6-9 | blocked | - | - |
 | 11 | Acceptance and polish | blocked | - | - |
+| 12 | Official rules - align lessons 7-9 and glossary | ready | - | - |
 
 status: blocked | ready | in-progress | merged | failed
 
@@ -66,6 +67,26 @@ status: blocked | ready | in-progress | merged | failed
   - SPEC wording: `zh` if the first `navigator.languages` entry starts with `zh`.
 - 2026-12-27: Touch targets: buttons and `.btn` are 44px everywhere; links get 44px only inside `<nav>` or with the `tap-target` class, so links in running text stay inline.
 - 2026-12-27: Content checking scope (ticket 02 review): `src/content/examples.test.ts` machine-checks only the `combo` labels on `cards` blocks (and that quiz card codes are valid). Claims inside quizzes about which play beats which are not machine-checked and still need human review.
+
+## Rules amendment: official competition rules (2026-12-27)
+
+Owner decision: gaps in RULES.md are settled by 《竞技掼蛋竞赛规则（试行）》 (国家体育总局棋牌运动管理中心, preface 2022-09-08, 10 chapters / 57 articles, 人民体育出版社, ISBN 9787500962250), the newest official edition found. Read in the public reprints [52hrtt](https://www.52hrtt.com/klln/n/w/info/F1702965842341) (abridged) and [lingti](https://hy.lingti.com/rules/jingji-guandan-2022). DESIGN.md is unchanged: no interface, data or invariant changes, so the approved sha256 stands. Follow-up content work is ticket 12.
+
+| id | question | official answer | source | changed vs old RULES.md |
+| --- | --- | --- | --- | --- |
+| R1 | Tribute when first out and last are partners | Still paid: the last player pays their partner, who returns a card (literal reading: no exception in the text) | Art. 10.2, Art. 2.12 | newly stated |
+| R2 | Resisting tribute in single tribute | The last player alone must hold both big jokers; in double tribute the two 双下 players together | Art. 10.4 | **fixed**: old text said "the paying side ... between them" for every case |
+| R3 | Double tribute with equal cards | Tribute goes clockwise (each payer to the winner just before them, their 上家); the player who paid the first-out player leads, which is the first-out player's 下家 | Art. 10.3 | newly stated |
+| R4 | Both teams at A | The deal is at A; either team wins by first out with partner not last (our reading: no own-level condition in the text) | Art. 2.13, Art. 12.1 | newly stated; old rule consistent |
+| R5 | Ranks when one team goes first and second | Deal ends; the other two are 双下, not ranked; both pay tribute | Art. 2.10, Art. 8.1.4, Art. 10.3 | **fixed**: old text said "third and last" |
+| C1 | Natural five-card same-suit run | Always a straight flush (bomb) by definition; wild-filled runs may be declared either way | Art. 3.9, Art. 5.2 | confirmed (engine already does this) |
+| C2 | "Three failed attempts at A" | Not in the official rules; no attempt limit or drop to 2 | Art. 2, 8, 12 (absent) | confirmed out; RULES.md now says it is not official |
+| O1 | Return tribute when every card is above 10 | Return the smallest card | Art. 10.2 | **added** (was missing) |
+| O2 | Deal end | Three players out, or one team first and second | Art. 8.1.4 | reworded, same meaning |
+| O3 | A must be played | A team can't skip past A (A级必打) | Art. 2.13 | added |
+| O4 | First deal leader | Official: cut card; app keeps "randomly chosen" as a beginner simplification | Art. 7.1.2 | noted |
+
+R1 and R4 are our literal readings where the official text has no explicit clause; the owner may overrule them.
 
 ## Theme contrast (WCAG AA, ticket 01)
 
