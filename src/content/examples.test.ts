@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isCardCode, type CardCode } from '../cards';
 import { classify } from '../rules';
 import { LESSONS } from './lessons';
-import type { Lesson } from './types';
+import { DEFAULT_LEVEL, type Lesson } from './types';
 
 /**
  * Every card example in the lessons that the rules engine disagrees with, as readable messages.
@@ -22,7 +22,7 @@ function exampleProblems(lessons: readonly Lesson[]): string[] {
         return;
       }
       if (block.kind !== 'cards' || block.combo === undefined) return;
-      const level = block.level ?? '2';
+      const level = block.level ?? DEFAULT_LEVEL;
       const readings = classify(cards as readonly CardCode[], level).map((c) => c.type);
       const ok = block.combo === 'invalid' ? readings.length === 0 : readings.includes(block.combo);
       if (!ok) {

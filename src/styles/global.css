@@ -58,6 +58,17 @@
 }
 
 @layer base {
+  /* The sticky header's height: nav on its own row on phones, one row from the sm breakpoint.
+     The header uses it as its height, and overlays (toasts) use it to sit below the header. */
+  :root {
+    --header-height: 6rem;
+  }
+  @media (width >= 40rem) {
+    :root {
+      --header-height: 4rem;
+    }
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }

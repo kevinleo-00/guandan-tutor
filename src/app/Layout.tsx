@@ -81,7 +81,7 @@ export function Layout({ children }: { children: ReactNode }) {
       >
         {t(SKIP_TO_CONTENT)}
       </a>
-      <header className="sticky top-0 z-10 bg-base-200 shadow-sm">
+      <header className="sticky top-0 z-10 h-(--header-height) bg-base-200 shadow-sm">
         <div className="navbar mx-auto max-w-content flex-wrap gap-x-2 gap-y-0 px-2 py-1">
           <a href={href({ name: 'home' })} className="btn btn-ghost px-3 text-lg font-bold">
             {t(APP_NAME)}

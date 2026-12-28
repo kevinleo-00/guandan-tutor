@@ -12,6 +12,9 @@ export type LessonId =
   | 'tribute'
   | 'winning-the-match';
 
+/** The level a `cards` or `quiz` block is drawn and checked at when it sets none. */
+export const DEFAULT_LEVEL: Rank = '2';
+
 export type Block =
   | { kind: 'heading'; text: Localized }
   | { kind: 'text'; text: Localized }
