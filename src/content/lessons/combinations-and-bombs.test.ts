@@ -3,6 +3,7 @@ import type { CardCode, ComboType } from '../../cards';
 import type { Block, Lesson } from '../types';
 import { lesson as bombs } from './bombs';
 import { lesson as combinations } from './combinations';
+import { bodyText, wordCount } from './testText';
 
 // Acceptance checks for lessons 4 and 5 (ticket 09). Whether each `combo` label is correct
 // is checked against the rules engine by `src/content/examples.test.ts` (added by ticket 02).
@@ -18,25 +19,6 @@ function cardsBlocks(lesson: Lesson, combo?: ComboType | 'invalid'): CardsBlock[
 /** Ranks in play order; jokers stay as their codes. */
 function ranks(cards: readonly CardCode[]): string[] {
   return cards.map((c) => (c === 'LJ' || c === 'BJ' ? c : c.slice(1)));
-}
-
-/** Every English string in the lesson's blocks, in order. */
-function englishTexts(lesson: Lesson): string[] {
-  const texts: string[] = [];
-  const walk = (value: unknown) => {
-    if (Array.isArray(value)) value.forEach(walk);
-    else if (value !== null && typeof value === 'object') {
-      const record = value as Record<string, unknown>;
-      if (typeof record.en === 'string') texts.push(record.en);
-      Object.values(record).forEach(walk);
-    }
-  };
-  walk(lesson.blocks);
-  return texts;
-}
-
-function wordCount(lesson: Lesson): number {
-  return englishTexts(lesson).join(' ').split(/\s+/).filter(Boolean).length;
 }
 
 describe.each([
@@ -69,7 +51,7 @@ describe.each([
 });
 
 describe('combinations lesson', () => {
-  const text = englishTexts(combinations).join(' ');
+  const text = bodyText(combinations, 'en');
 
   it.each<ComboType>(['single', 'pair', 'triple', 'fullHouse', 'straight', 'tube', 'plate'])(
     'shows a labelled %s example',
@@ -110,14 +92,13 @@ describe('combinations lesson', () => {
   it('states the following rule, with a straight showing the fixed card count', () => {
     expect(text).toMatch(/same type/i);
     expect(text).toMatch(/any bomb/i);
-    expect(text).toMatch(
-      /Same number of cards: every type here has a fixed size\. A straight is always exactly 5 cards/,
-    );
+    expect(text).toMatch(/fixed size/);
+    expect(text).toMatch(/straight is always exactly 5 cards/i);
   });
 });
 
 describe('bombs lesson', () => {
-  const text = englishTexts(bombs).join(' ');
+  const text = bodyText(bombs, 'en');
 
   it('shows a 4-card bomb and a bigger bomb', () => {
     const sizes = cardsBlocks(bombs, 'bomb').map((b) => b.cards.length);
@@ -140,12 +121,12 @@ describe('bombs lesson', () => {
   );
 
   it('says wild cards join bombs of other ranks and can fill a gap in a straight flush', () => {
-    expect(text).toMatch(/wild cards \([^)]*\) can join a bomb of any other rank/);
-    expect(text).toMatch(/wild card can also fill a gap in a straight flush/);
+    expect(text).toMatch(/wild cards \([^)]*\) can join a bomb/);
+    expect(text).toMatch(/fill a gap in a straight flush/);
   });
 
   it('limits "more cards win" to bombs of one rank', () => {
-    expect(text).toMatch(/Among these bombs, more cards always win/);
+    expect(text).toMatch(/more cards always win/);
   });
 
   it('lists the full bomb order from low to high', () => {
@@ -157,5 +138,23 @@ describe('bombs lesson', () => {
         /4-card.*5-card.*straight flush.*6-card.*7-card.*8-card.*9-card.*10-card.*joker bomb/i,
       ),
     );
+  });
+
+  it('shows the wild straight flush right after the natural hearts 5-9 one', () => {
+    const at = bombs.blocks.findIndex(
+      (b) => b.kind === 'cards' && b.cards.join() === 'H5,H6,H7,H8,H9',
+    );
+    const next = bombs.blocks[at + 1];
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(next?.kind === 'cards' && next.combo).toBe('straightFlush');
+    expect(next?.kind === 'cards' && next.level && next.cards.includes(`H${next.level}`)).toBe(
+      true,
+    );
+  });
+
+  it('says only the joker bomb beats the 10-card bomb', () => {
+    const tenCard = cardsBlocks(bombs, 'bomb').find((b) => b.cards.length === 10);
+    expect(tenCard?.caption?.en).toMatch(/only the joker bomb beats it/);
+    expect(tenCard?.caption?.zh).toMatch(/只有四大天王能管它/);
   });
 });

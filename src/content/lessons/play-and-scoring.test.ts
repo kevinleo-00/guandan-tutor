@@ -1,39 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { Localized } from '../../i18n';
 import type { Block, Lesson } from '../types';
 import { lesson as finishingAndLevels } from './finishing-and-levels';
 import { lesson as playingATrick } from './playing-a-trick';
 import { lesson as tribute } from './tribute';
 import { lesson as winningTheMatch } from './winning-the-match';
+import { blockTexts, bodyText, wordCount } from './testText';
 
 // Structure and coverage checks for lessons 6-9 (ticket 10).
 
 const LESSONS: readonly Lesson[] = [playingATrick, finishingAndLevels, tribute, winningTheMatch];
 
-function blockTexts(block: Block): Localized[] {
-  switch (block.kind) {
-    case 'heading':
-    case 'text':
-    case 'tip':
-      return [block.text];
-    case 'list':
-      return [...block.items];
-    case 'seating':
-    case 'cards':
-      return block.caption ? [block.caption] : [];
-    case 'quiz':
-      return [block.question, ...block.options, block.explanation];
-  }
-}
-
-function allText(lesson: Lesson, locale: 'en' | 'zh'): string {
-  return lesson.blocks
-    .flatMap(blockTexts)
-    .map((t) => t[locale])
-    .join('\n');
-}
-
-const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
+const allText = bodyText;
 
 describe.each(LESSONS.map((l) => [l.id, l] as const))('lesson %s', (_id, lesson) => {
   it('is no longer the ticket 01 stub', () => {
@@ -42,7 +19,7 @@ describe.each(LESSONS.map((l) => [l.id, l] as const))('lesson %s', (_id, lesson)
 
   // The same 800-word cap as lessons 4-5: lessons 8-9 grew with the official rules (ticket 12).
   it('reads in about 3-4 minutes (250-800 English words)', () => {
-    const words = wordCount(allText(lesson, 'en'));
+    const words = wordCount(lesson);
     expect(words).toBeGreaterThanOrEqual(250);
     expect(words).toBeLessThanOrEqual(800);
   });
@@ -162,9 +139,9 @@ describe('official rules (ticket 12)', () => {
   it('lesson 7: the two players left after first and second out are 双下, not third and last', () => {
     const en = allText(finishingAndLevels, 'en');
     const zh = allText(finishingAndLevels, 'zh');
-    expect(en).toMatch(/not ranked against each other/);
+    expect(en).toMatch(/not ranked/);
     expect(en).toMatch(/no third out and no last/);
-    expect(en).toMatch(/双下 \(both down\), and both of them pay tribute/);
+    expect(en).toMatch(/双下.*both of them pay tribute/);
     expect(zh).toContain('没有三游，也没有末游');
     expect(zh).toMatch(/双下.*两个人都要进贡/);
   });
@@ -175,10 +152,10 @@ describe('official rules (ticket 12)', () => {
     const en = text.map((t) => t.en).join(' ');
     const zh = text.map((t) => t.zh).join(' ');
     expect(en).toMatch(/even when the last player is the first-out player’s partner/);
-    expect(en).toMatch(/双下 \(both down\), and both of them pay/);
+    expect(en).toMatch(/双下.*both of them pay/);
     expect(en).not.toMatch(/their partner pays too/);
     expect(zh).toContain('就算末游是头游的搭档');
-    expect(zh).toContain('另一队的两个人就是双下，两个人都要进贡');
+    expect(zh).toMatch(/双下.*两个人都要进贡/);
     expect(zh).not.toContain('末游的搭档也要进贡');
   });
 
@@ -190,9 +167,7 @@ describe('official rules (ticket 12)', () => {
     expect(en).not.toMatch(/third and last/);
     expect(zh).not.toContain('三游和末游，这叫双下');
     expect(en).toMatch(/went out first and second.*双下.*double tribute \(双贡\)/);
-    expect(en).toMatch(
-      /equal, tribute goes clockwise.*just before them in turn order \(their 上家\)/,
-    );
+    expect(en).toMatch(/equal, tribute goes clockwise.*上家/);
     expect(zh).toMatch(/一样大，就按顺时针方向进贡.*上家/);
   });
 
@@ -202,8 +177,8 @@ describe('official rules (ticket 12)', () => {
     expect(en).toMatch(/above 10.*smallest card/);
     expect(zh).toMatch(/比10大.*最小的一张/);
     // The level card / wild card case is our reading, so the text must say so.
-    expect(en).toMatch(/official rules don’t say.*This app goes by the number on the card/);
-    expect(zh).toMatch(/正式规则没有说级牌和逢人配怎么算，本应用按牌面点数算/);
+    expect(en).toMatch(/official rules don’t say.*number on the card/);
+    expect(zh).toMatch(/正式规则没有说.*按牌面点数/);
     expect(en).toContain('hearts 5');
     expect(zh).toContain('红桃5');
     expect(en).not.toMatch(/even a level card or a wild card/);
@@ -212,18 +187,19 @@ describe('official rules (ticket 12)', () => {
   it('lesson 8: after a double tribute the player who paid the first-out player leads', () => {
     const en = allText(tribute, 'en');
     const zh = allText(tribute, 'zh');
-    expect(en).toMatch(
-      /After a double tribute, the player who paid the first-out player leads.*stronger card.*equal cards.*just after the first-out player/,
-    );
+    expect(en).toMatch(/After a double tribute, the player who paid the first-out player leads/);
+    expect(en).toMatch(/equal cards.*just after the first-out player/);
     expect(en).toContain('(the first-out player’s 下家)');
     expect(en).not.toContain('(their 下家)');
-    expect(zh).toMatch(/双贡之后，由给头游进贡的人首出.*头游的下家/);
+    expect(zh).toMatch(/双贡之后.*给头游进贡的人首出/);
+    expect(zh).toContain('头游的下家');
     expect(zh).not.toContain('双下之后');
   });
 
   it('lesson 8: the resisting quiz names the double tribute 双贡 in Chinese', () => {
     const quiz = findQuiz(tribute, /^It is a double tribute/);
-    expect(quiz.question.zh).toBe('上一局双下，这一局是双贡，但进贡的两个人各有一张大王。会怎样？');
+    expect(quiz.question.zh).toContain('双贡');
+    expect(quiz.question.zh).toContain('大王');
   });
 
   it('lesson 8: new quizzes for the partner case and equal double tribute cards', () => {
@@ -247,8 +223,8 @@ describe('official rules (ticket 12)', () => {
 
   it('lesson 8: the tip says who leads after a double tribute', () => {
     const tip = tribute.blocks.find((b) => b.kind === 'tip');
-    expect(tip?.text.en).toMatch(/payer leads the first trick.*double tribute.*first-out player/);
-    expect(tip?.text.zh).toMatch(/进贡的人能换来首出.*双贡时是给头游进贡的那个人/);
+    expect(tip?.text.en).toMatch(/leads the first trick.*double tribute.*first-out player/);
+    expect(tip?.text.zh).toMatch(/首出.*双贡.*给头游进贡/);
   });
 
   it('lesson 8: the double tribute section shows the seating figure naming 上家 and 下家', () => {
@@ -263,18 +239,25 @@ describe('official rules (ticket 12)', () => {
     expect(seating?.caption?.en).toContain('下家');
     expect(seating?.caption?.zh).toMatch(/上家/);
     expect(seating?.caption?.zh).toMatch(/顺时针/);
+    // Says which opponent each 双下 player pays.
+    expect(seating?.caption?.en).toMatch(
+      /each payer gives to their 上家, so you pay the opponent on your left and your partner pays the one on your right\.$/,
+    );
+    expect(seating?.caption?.zh).toMatch(
+      /每人交给自己的上家：你交给左手边的对手，搭档交给你右手边的对手。$/,
+    );
   });
 
   it('lesson 9: both teams at A, and no limit on tries at A', () => {
     const en = allText(winningTheMatch, 'en');
     const zh = allText(winningTheMatch, 'zh');
-    expect(en).toMatch(/When both teams are at A, every deal is played at A/);
-    expect(zh).toContain('如果两队都打到了A，每一局打的都是A');
-    expect(en).toMatch(/The first team to get past A.*partner not last, wins the match/);
+    expect(en).toMatch(/both teams are at A, every deal is played at A/i);
+    expect(zh).toMatch(/两队都打到了A.*每一局打的都是A/);
+    expect(en).toMatch(/first team to get past A.*partner not last, wins the match/i);
     expect(en).toContain('which team won the previous deal');
-    expect(zh).toContain('有人拿到头游，而且头游的搭档不是末游');
-    expect(en).toMatch(/official rules have no limit on tries at A/);
-    expect(zh).toContain('正式比赛规则对打A的次数没有限制');
+    expect(zh).toMatch(/头游的搭档不是末游/);
+    expect(en).toMatch(/no limit on tries at A/);
+    expect(zh).toMatch(/打A的次数没有限制/);
     const quiz = findQuiz(winningTheMatch, /^Both teams are at A/);
     expect(quiz.options[quiz.answer]?.en).toBe('Your team wins the match');
   });

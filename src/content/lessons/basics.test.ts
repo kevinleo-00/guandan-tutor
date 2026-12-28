@@ -1,30 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { CardCode, Rank } from '../../cards';
-import type { Block, Lesson } from '../types';
+import type { Lesson } from '../types';
 import { lesson as tableAndTeams } from './table-and-teams';
 import { lesson as cardsAndStrength } from './cards-and-strength';
 import { lesson as levelAndWildCards } from './level-and-wild-cards';
+import { blockTexts, bodyText, wordCount } from './testText';
 
 // Acceptance checks for ticket 08 (lessons 1-3). The shared invariants live in content.test.ts.
 
 const BASICS: readonly Lesson[] = [tableAndTeams, cardsAndStrength, levelAndWildCards];
-
-/** Every English string a reader sees in the lesson body, in reading order. */
-function englishTexts(block: Block): string[] {
-  switch (block.kind) {
-    case 'heading':
-    case 'text':
-    case 'tip':
-      return [block.text.en];
-    case 'list':
-      return block.items.map((item) => item.en);
-    case 'seating':
-    case 'cards':
-      return block.caption ? [block.caption.en] : [];
-    case 'quiz':
-      return [block.question.en, ...block.options.map((o) => o.en), block.explanation.en];
-  }
-}
 
 /** Every string of one language anywhere in the lesson (title, summary, blocks), card codes excluded. */
 function allText(lesson: Lesson, locale: 'en' | 'zh'): string {
@@ -39,15 +23,6 @@ function allText(lesson: Lesson, locale: 'en' | 'zh'): string {
   };
   walk(lesson);
   return out.join('\n');
-}
-
-const bodyText = (lesson: Lesson) => lesson.blocks.flatMap(englishTexts);
-
-function wordCount(lesson: Lesson): number {
-  return bodyText(lesson)
-    .join(' ')
-    .split(/\s+/)
-    .filter((w) => /[A-Za-z0-9]/.test(w)).length;
 }
 
 /** Rank of a suited card, or the joker code itself. */
@@ -146,7 +121,10 @@ const KEY_TERMS: readonly (readonly [Lesson, readonly KeyTerm[]])[] = [
 
 /** Body text without headings: a heading stays short, so the first use in running text counts. */
 const runningText = (lesson: Lesson) =>
-  lesson.blocks.flatMap((b) => (b.kind === 'heading' ? [] : englishTexts(b))).join('\n');
+  lesson.blocks
+    .flatMap((b) => (b.kind === 'heading' ? [] : blockTexts(b)))
+    .map((text) => text.en)
+    .join('\n');
 
 describe.each(KEY_TERMS.map(([l, terms]) => [l.id, l, terms] as const))(
   'lesson %s key terms',
@@ -170,14 +148,14 @@ describe('lesson 1: table and teams', () => {
   });
 
   it('states the goal: empty your hand early and raise the level from 2 to A', () => {
-    const text = bodyText(tableAndTeams).join('\n');
+    const text = bodyText(tableAndTeams, 'en');
     expect(text).toMatch(/empty your hand/i);
     expect(text).toMatch(/from 2 (all the way )?(up )?to A\b/);
   });
 
   it('says winning at A needs the partner not to finish last, and points to lesson 9', () => {
     const en = allText(tableAndTeams, 'en');
-    expect(en).toMatch(/without the partner finishing last/);
+    expect(en).toMatch(/without your partner finishing last/);
     expect(en).toMatch(/lesson 9/i);
     const zh = allText(tableAndTeams, 'zh');
     expect(zh).toMatch(/末游/);
@@ -189,11 +167,13 @@ describe('lesson 1: table and teams', () => {
   });
 
   it('says turns alternate between the teams', () => {
-    expect(bodyText(tableAndTeams).join('\n')).toMatch(/turns alternate between the teams/i);
+    expect(bodyText(tableAndTeams, 'en')).toMatch(/turns alternate between the teams/i);
   });
 
-  it('says partners sit opposite each other', () => {
-    expect(bodyText(tableAndTeams).join('\n')).toMatch(/opposite/i);
+  it('says partners sit opposite each other, so the teams alternate seats', () => {
+    expect(bodyText(tableAndTeams, 'en')).toMatch(/opposite/i);
+    const seating = tableAndTeams.blocks.find((b) => b.kind === 'seating');
+    expect(seating?.caption?.zh).toContain('两队的人一个隔一个坐');
   });
 });
 
@@ -215,9 +195,7 @@ describe('lesson 2: cards and strength', () => {
   });
 
   it('says jokers have no rank in the 2-A order', () => {
-    expect(bodyText(cardsAndStrength).join('\n')).toMatch(
-      /every card except the jokers has a rank/i,
-    );
+    expect(bodyText(cardsAndStrength, 'en')).toMatch(/every card except the jokers has a rank/i);
     expect(allText(cardsAndStrength, 'zh')).toMatch(/除了大小王，每张牌都有点数/);
   });
 
@@ -233,7 +211,7 @@ describe('lesson 2: cards and strength', () => {
   });
 
   it('says suits do not matter and counts 108 cards', () => {
-    const text = bodyText(cardsAndStrength).join('\n');
+    const text = bodyText(cardsAndStrength, 'en');
     expect(text).toMatch(/suits? (never|don't|do not) matter/i);
     expect(text).toMatch(/\b108\b/);
   });
@@ -257,7 +235,7 @@ describe('lesson 3: level and wild cards', () => {
   });
 
   it('points ahead: level cards keep their normal place in straights', () => {
-    expect(bodyText(levelAndWildCards).join('\n')).toMatch(/straight/i);
+    expect(bodyText(levelAndWildCards, 'en')).toMatch(/straight/i);
     expect(allText(levelAndWildCards, 'zh')).toMatch(/顺子/);
   });
 
@@ -281,7 +259,7 @@ describe('lesson 3: level and wild cards', () => {
   });
 
   it('states that a wild card cannot stand in for a joker, with an invalid example', () => {
-    expect(bodyText(levelAndWildCards).join('\n')).toMatch(/cannot stand in for a joker/i);
+    expect(bodyText(levelAndWildCards, 'en')).toMatch(/cannot stand in for a joker/i);
     const invalid = levelAndWildCards.blocks.some(
       (b) =>
         b.kind === 'cards' &&

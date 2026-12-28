@@ -49,8 +49,8 @@ export const lesson: Lesson = {
     {
       kind: 'seating',
       caption: {
-        en: 'Play goes counterclockwise, so the opponent on your right is your 下家 (plays after you) and the one on your left is your 上家 (plays before you). Equal double tribute cards go clockwise: each payer gives to their 上家.',
-        zh: '出牌按逆时针方向：你右手边的对手是你的下家，左手边的对手是你的上家。两张贡牌一样大时按顺时针方向进贡：每人交给自己的上家。',
+        en: 'Play goes counterclockwise, so the opponent on your right is your 下家 (plays after you) and the one on your left is your 上家 (plays before you). Equal double tribute cards go clockwise: each payer gives to their 上家, so you pay the opponent on your left and your partner pays the one on your right.',
+        zh: '出牌按逆时针方向：你右手边的对手是你的下家，左手边的对手是你的上家。两张贡牌一样大时按顺时针方向进贡，每人交给自己的上家：你交给左手边的对手，搭档交给你右手边的对手。',
       },
     },
     {
