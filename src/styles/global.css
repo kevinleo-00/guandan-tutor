@@ -71,6 +71,14 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    /* Anchor jumps and scrollIntoView land below the sticky header, not under it. */
+    scroll-padding-top: var(--header-height);
+  }
+
+  /* Header controls sit in that padded band. Without this, focusing one scrolls to the top. */
+  header a,
+  header button {
+    scroll-margin-top: calc(-1 * var(--header-height));
   }
 
   body {

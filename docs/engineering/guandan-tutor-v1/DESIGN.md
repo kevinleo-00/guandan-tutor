@@ -8,6 +8,8 @@ Amended 2026-12-27 after ticket 01 review (accepted by the manager; the amended 
 
 Amended 2026-12-27 after ticket 06 review (accepted by the manager; the new sha256 is recorded in STATUS.md): `DrillQuestion` gains `wildAs`, the card each wild card in the play stands for, so drill feedback can name it.
 
+Amended 2026-12-27 during ticket 11: the architecture diagram and the directory listing now show the error boundary above `LocaleProvider`, matching `main.tsx`. The new sha256 is recorded in STATUS.md.
+
 ## Requirements and constraints
 
 - Teach a complete beginner the full rules of Guandan through about 9 short lessons, a "can it beat?" practice drill and a glossary.
@@ -55,7 +57,8 @@ A Vite + React 19 + TypeScript (strict) single-page app. Pages are chosen by a t
 
 ```mermaid
 flowchart TD
-  main[main.tsx] --> LP[LocaleProvider<br/>i18n core]
+  main[main.tsx] --> EB[ErrorBoundary]
+  EB --> LP[LocaleProvider<br/>i18n core]
   LP --> App[App: hash router + route table]
   App --> Layout[Layout: header, nav, language switch]
   Layout --> Pages
@@ -85,7 +88,7 @@ flowchart TD
 ```
 index.html, package.json, vite.config.ts, tsconfig*.json, eslint.config.js,
 .prettierrc.json, playwright.config.ts, .github/workflows/ci.yml   tooling
-src/main.tsx                     mounts <LocaleProvider><App/></LocaleProvider>
+src/main.tsx                     mounts <ErrorBoundary><LocaleProvider><App/></LocaleProvider></ErrorBoundary>
 src/styles/global.css            Tailwind + daisyUI import, the custom `guandan` daisyUI theme, font stacks
 src/components/mascot/           <Mascot mood>: wrapper around the react-kawaii Cat (Mimi)
 src/components/celebrate.ts      celebrate(): lazy-loads canvas-confetti, respects reduced motion

@@ -2,14 +2,14 @@ import { APP_NAME } from '../app/strings';
 import { href } from '../app/router';
 import { useDocumentTitle } from '../app/useDocumentTitle';
 import { Mascot } from '../components/mascot/Mascot';
-import { LESSONS } from '../content/lessons';
+import { LESSON_CATALOG } from '../content/lessons/catalog';
 import { useLocale } from '../i18n';
 import { HOME_PITCH, HOME_TITLE, LESSONS_HEADING, START } from './strings';
 
 export function HomePage() {
   const { t } = useLocale();
   useDocumentTitle(HOME_TITLE);
-  const first = LESSONS[0];
+  const first = LESSON_CATALOG[0];
   return (
     <main className="mx-auto w-full max-w-content p-4">
       <section className="hero rounded-box bg-base-200 py-6">
@@ -31,7 +31,7 @@ export function HomePage() {
         {t(LESSONS_HEADING)}
       </h2>
       <ol aria-labelledby="lessons-heading" className="list rounded-box bg-base-200">
-        {LESSONS.map((lesson, i) => (
+        {LESSON_CATALOG.map((lesson, i) => (
           <li key={lesson.id}>
             <a
               href={href({ name: 'lesson', id: lesson.id })}

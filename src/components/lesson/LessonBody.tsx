@@ -1,13 +1,14 @@
 import { DEFAULT_LEVEL, type Block } from '../../content/types';
-import { useLocale } from '../../i18n';
+import { LocalizedText, useLocale, type Localized } from '../../i18n';
 import { comboName } from '../../rules';
 import { CardRow } from '../cards';
+import { useRowOverlaps } from '../cards/overlap';
 import { Mascot } from '../mascot/Mascot';
 import { Quiz } from './Quiz';
 import { SeatingDiagram } from './SeatingDiagram';
 import { LEVEL_CARD, NOT_ALLOWED, TIP_LABEL } from './strings';
 
-/** Rows this long overlap their cards so they stay on one line on a phone. */
+/** Rows this long overlap on a phone. Five medium cards still fit in the lesson column at 360px. */
 const OVERLAP_FROM = 6;
 
 type CardsBlock = Extract<Block, { kind: 'cards' }>;
@@ -15,6 +16,7 @@ type CardsBlock = Extract<Block, { kind: 'cards' }>;
 function CardExample({ block }: { block: CardsBlock }) {
   const { t } = useLocale();
   const { combo, level } = block;
+  const overlap = useRowOverlaps(block.cards.length, OVERLAP_FROM);
   return (
     <div className="flex flex-col gap-2">
       {(combo || level) && (
@@ -35,13 +37,13 @@ function CardExample({ block }: { block: CardsBlock }) {
         cards={block.cards}
         level={level ?? DEFAULT_LEVEL}
         caption={block.caption}
-        overlap={block.cards.length >= OVERLAP_FROM}
+        overlap={overlap}
       />
     </div>
   );
 }
 
-function Tip({ text }: { text: string }) {
+function Tip({ text }: { text: Localized }) {
   const { t } = useLocale();
   return (
     <div role="note" className="chat chat-start">
@@ -49,7 +51,9 @@ function Tip({ text }: { text: string }) {
         <Mascot mood="calm" size={64} />
       </div>
       <div className="chat-header text-sm font-bold">{t(TIP_LABEL)}</div>
-      <div className="chat-bubble chat-bubble-info">{text}</div>
+      <div className="chat-bubble chat-bubble-info">
+        <LocalizedText text={text} />
+      </div>
     </div>
   );
 }
@@ -65,7 +69,6 @@ export function LessonBody({
   blocks: readonly Block[];
   onQuizCorrect?: (blockIndex: number) => void;
 }) {
-  const { t } = useLocale();
   return (
     <div className="flex flex-col gap-5">
       {blocks.map((block, i) => {
@@ -73,25 +76,27 @@ export function LessonBody({
           case 'heading':
             return (
               <h2 key={i} className="mt-4 text-xl font-bold">
-                {t(block.text)}
+                <LocalizedText text={block.text} />
               </h2>
             );
           case 'text':
             return (
               <p key={i} className="leading-relaxed">
-                {t(block.text)}
+                <LocalizedText text={block.text} />
               </p>
             );
           case 'list':
             return (
               <ul key={i} className="flex list-disc flex-col gap-1.5 pl-6 leading-relaxed">
                 {block.items.map((item, j) => (
-                  <li key={j}>{t(item)}</li>
+                  <li key={j}>
+                    <LocalizedText text={item} />
+                  </li>
                 ))}
               </ul>
             );
           case 'tip':
-            return <Tip key={i} text={t(block.text)} />;
+            return <Tip key={i} text={block.text} />;
           case 'seating':
             return <SeatingDiagram key={i} caption={block.caption} />;
           case 'cards':

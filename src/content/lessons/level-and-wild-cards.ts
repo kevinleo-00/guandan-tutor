@@ -1,12 +1,8 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 export const lesson: Lesson = {
-  id: 'level-and-wild-cards',
-  title: { en: 'Level cards and wild cards', zh: '级牌与逢人配' },
-  summary: {
-    en: 'The level card can change from deal to deal, and the hearts level cards are wild.',
-    zh: '级牌会随着每一局打的级变化，红桃级牌就是逢人配。',
-  },
+  ...requireLessonMeta('level-and-wild-cards'),
   blocks: [
     { kind: 'heading', text: { en: 'Which level is this deal?', zh: '这一局打几？' } },
     {

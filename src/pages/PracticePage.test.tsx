@@ -236,7 +236,7 @@ describe('PracticePage', () => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn((query: string) => ({
-        matches: query === '(min-width: 640px)' && wide,
+        matches: query === '(min-width: 720px)' && wide,
         media: query,
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
@@ -257,13 +257,13 @@ describe('PracticePage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('spreads 5-card rows out on wider screens, and still overlaps longer ones', () => {
+  it('spreads rows out on a wide screen, including ones longer than 5', () => {
     screenIsWide(true);
     renderPage([
       question('9', ['S3', 'D4', 'C5', 'H6', 'S7'], ['SK', 'DK', 'CK', 'HK', 'SK', 'DK']),
     ]);
     expect(rowOverlaps('On the table')).toBe('false');
-    expect(rowOverlaps('Your play')).toBe('true');
+    expect(rowOverlaps('Your play')).toBe('false');
     vi.unstubAllGlobals();
   });
 

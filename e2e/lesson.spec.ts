@@ -116,7 +116,10 @@ for (const viewport of VIEWPORTS) {
       // The bombs lesson has the longest example (10 cards) and a 5-card quiz.
       await page.goto('./#/lesson/bombs');
       const rows = page.locator('ul[data-overlap]');
-      await expect(rows.filter({ has: page.locator('li:nth-child(10)') })).toHaveCount(1);
+      const ten = rows.filter({ has: page.locator('li:nth-child(10)') });
+      await expect(ten).toHaveCount(1);
+      // 10 medium cards fit spread out from 720px up, and overlap onto one line at 360px.
+      await expect(ten).toHaveAttribute('data-overlap', viewport.width >= 720 ? 'false' : 'true');
       const count = await rows.count();
       for (let i = 0; i < count; i++) {
         const cards = rows.nth(i).getByRole('img');
@@ -190,6 +193,18 @@ for (const viewport of VIEWPORTS) {
     });
   });
 }
+
+test('a tall lesson opens scrolled to the top', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+  expect(await page.evaluate<number>('window.scrollY')).toBeGreaterThan(0);
+  await page.getByRole('link', { name: 'Bombs' }).click();
+  await expect(page).toHaveURL(/#\/lesson\/bombs$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Bombs' })).toBeFocused();
+  expect(await page.evaluate<number>('window.scrollY')).toBe(0);
+  expect(await page.evaluate<number>('document.documentElement.scrollHeight')).toBeGreaterThan(800);
+});
 
 test('the last lesson leads on to Practice', async ({ page }) => {
   await page.goto('./#/lesson/winning-the-match');

@@ -1,14 +1,10 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 // Examples without a `level` are at level 2. Examples that use a level card or a wild card
 // set `level: '7'`, where the hearts 7s are the wild cards.
 export const lesson: Lesson = {
-  id: 'bombs',
-  title: { en: 'Bombs', zh: '炸弹' },
-  summary: {
-    en: 'Bombs beat everything else. Learn which bomb beats which.',
-    zh: '炸弹能压过所有普通牌型。学会炸弹之间谁更大。',
-  },
+  ...requireLessonMeta('bombs'),
   blocks: [
     {
       kind: 'text',

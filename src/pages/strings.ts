@@ -13,6 +13,7 @@ export const LESSONS_HEADING: Localized = { en: 'Lessons', zh: '课程目录' };
 // Glossary page
 
 export const GLOSSARY_HEADING: Localized = { en: 'Glossary', zh: '术语表' };
+export const GLOSSARY_CONTENTS: Localized = { en: 'On this page', zh: '本页目录' };
 export const GLOSSARY_INTRO: Localized = {
   en: 'Every Guandan word you will hear at the table, with its Chinese name and a short meaning.',
   zh: '牌桌上常听到的掼蛋术语都在这里，每个词都附上英文名和简短解释。',

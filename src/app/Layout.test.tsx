@@ -1,5 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { lazy, Suspense } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider, type Locale } from '../i18n';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -124,6 +125,59 @@ describe('Layout', () => {
   it('labels the skip link in Chinese', () => {
     renderLayout('#/', 'zh');
     expect(screen.getByRole('link', { name: '跳到正文' })).toBeInTheDocument();
+  });
+
+  it('focuses a lazy page heading once Suspense shows it', async () => {
+    let release!: (value: { default: () => React.JSX.Element }) => void;
+    const pending = new Promise<{ default: () => React.JSX.Element }>((resolve) => {
+      release = resolve;
+    });
+    const LazyPage = lazy(() => pending);
+
+    function LazyApp() {
+      const route = useRoute();
+      return (
+        <Layout>
+          {route.name === 'glossary' ? (
+            <Suspense fallback={<p>Loading</p>}>
+              <LazyPage />
+            </Suspense>
+          ) : (
+            <main>
+              <h1>{route.name}</h1>
+              page body
+            </main>
+          )}
+        </Layout>
+      );
+    }
+
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    window.location.hash = '#/';
+    render(
+      <LocaleProvider initial="en">
+        <LazyApp />
+      </LocaleProvider>,
+    );
+
+    act(() => {
+      window.location.hash = '#/glossary';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(screen.getByText('Loading')).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(screen.queryByRole('heading', { level: 1, name: 'Glossary' })).not.toBeInTheDocument();
+
+    await act(async () => {
+      release({
+        default: () => (
+          <main>
+            <h1>Glossary</h1>
+          </main>
+        ),
+      });
+    });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Glossary' })).toHaveFocus();
   });
 
   it('has a language switch', () => {

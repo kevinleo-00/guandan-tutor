@@ -132,6 +132,14 @@ describe('Card', () => {
     },
   );
 
+  it('leaves a 1px gap between the wild badge and the level ring at sm', () => {
+    renderCard({ code: 'H9', level: '9', size: 'sm' });
+    const badge = screen.getByRole('img').querySelector('.badge')!;
+    // The inset ring is 2px; the badge starts 1px further in.
+    expect(badge.className).toContain('left-[3px]');
+    expect(badge.className).toContain('bottom-[3px]');
+  });
+
   it('draws no ring on a card that is not a level card', () => {
     renderCard({ code: 'S8', level: '9' });
     expect(screen.getByRole('img').className).not.toMatch(/\bring-/);

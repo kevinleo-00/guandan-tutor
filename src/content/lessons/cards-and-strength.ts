@@ -1,12 +1,8 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 export const lesson: Lesson = {
-  id: 'cards-and-strength',
-  title: { en: 'Cards and their strength', zh: '牌与大小' },
-  summary: {
-    en: 'Guandan uses 108 cards. Learn which cards beat which, and that suits never matter.',
-    zh: '掼蛋用108张牌。学会比牌的大小，并记住：花色不分大小。',
-  },
+  ...requireLessonMeta('cards-and-strength'),
   blocks: [
     { kind: 'heading', text: { en: '108 cards', zh: '108张牌' } },
     {

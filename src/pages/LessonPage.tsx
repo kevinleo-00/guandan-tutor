@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { Suspense, use, useEffect, useId, useState } from 'react';
 import { href } from '../app/router';
 import { NAV_PRACTICE } from '../app/strings';
 import { useDocumentTitle } from '../app/useDocumentTitle';
@@ -16,7 +16,8 @@ import {
   PREVIOUS_LINK,
 } from '../components/lesson/strings';
 import { Mascot } from '../components/mascot/Mascot';
-import { getLesson, LESSONS, neighbors } from '../content/lessons';
+import { LESSON_CATALOG, catalogNeighbors, lessonMeta } from '../content/lessons/catalog';
+import { loadLesson } from '../content/lessons/load';
 import type { Lesson } from '../content/types';
 import { useLocale } from '../i18n';
 import { NotFoundPage } from './NotFoundPage';
@@ -24,9 +25,18 @@ import { NotFoundPage } from './NotFoundPage';
 /** How long the "Lesson complete!" toast stays up. */
 const TOAST_MS = 5000;
 
-/** One lesson from the registry, or the not-found page for an unknown id. */
+/** One lesson, loaded with this route, or the not-found page for an unknown id. */
 export function LessonPage({ id }: { id: string }) {
-  const lesson = getLesson(id);
+  if (!lessonMeta(id)) return <NotFoundPage />;
+  return (
+    <Suspense fallback={<main aria-busy="true" className="mx-auto w-full max-w-content p-4" />}>
+      <LessonLoader id={id} />
+    </Suspense>
+  );
+}
+
+function LessonLoader({ id }: { id: string }) {
+  const lesson = use(loadLesson(id));
   if (!lesson) return <NotFoundPage />;
   // Keyed so a different lesson starts with fresh quiz and completion state.
   return <LessonView key={lesson.id} lesson={lesson} />;
@@ -36,8 +46,8 @@ function LessonView({ lesson }: { lesson: Lesson }) {
   const { t } = useLocale();
   useDocumentTitle(lesson.title);
   const positionId = useId();
-  const number = LESSONS.indexOf(lesson) + 1;
-  const { prev, next } = neighbors(lesson.id);
+  const number = LESSON_CATALOG.findIndex((item) => item.id === lesson.id) + 1;
+  const { prev, next } = catalogNeighbors(lesson.id);
 
   const quizCount = lesson.blocks.filter((block) => block.kind === 'quiz').length;
   const [correct, setCorrect] = useState<ReadonlySet<number>>(() => new Set());
@@ -56,12 +66,12 @@ function LessonView({ lesson }: { lesson: Lesson }) {
     <main className="mx-auto w-full max-w-content p-4 pb-10">
       <div className="mb-6 flex flex-col gap-2">
         <p id={positionId} className="text-sm font-semibold">
-          {t(LESSON_POSITION)(number, LESSONS.length)}
+          {t(LESSON_POSITION)(number, LESSON_CATALOG.length)}
         </p>
         <progress
           className="progress progress-primary w-full"
           value={number}
-          max={LESSONS.length}
+          max={LESSON_CATALOG.length}
           aria-labelledby={positionId}
         />
         <h1 className="mt-2 text-3xl font-bold">{t(lesson.title)}</h1>

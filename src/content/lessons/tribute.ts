@@ -1,12 +1,8 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 export const lesson: Lesson = {
-  id: 'tribute',
-  title: { en: 'Tribute', zh: '进贡' },
-  summary: {
-    en: 'From the second deal on, the last player gives a tribute card and gets a card back.',
-    zh: '从第二局开始，末游要进贡，收到贡牌的人要还贡。',
-  },
+  ...requireLessonMeta('tribute'),
   blocks: [
     {
       kind: 'text',

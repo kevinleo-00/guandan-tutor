@@ -1,9 +1,23 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import type { Block } from '../../content/types';
 import { LocaleProvider, type Locale } from '../../i18n';
 import { FIXTURE_BLOCKS } from './fixture';
 import { LessonBody } from './LessonBody';
+
+/** Pretends the viewport is wide enough for a 10-card row to spread out, or not. */
+function screenIsWide(wide: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      matches: query === '(min-width: 720px)' && wide,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  );
+}
 
 function renderBody(locale: Locale = 'en', onQuizCorrect = vi.fn()) {
   render(
@@ -93,6 +107,54 @@ describe('LessonBody', () => {
     await user.click(within(second).getByRole('radio', { name: 'No' }));
     await user.click(within(second.closest('form')!).getByRole('button', { name: 'Check' }));
     expect(onQuizCorrect).toHaveBeenCalledWith(FIXTURE_BLOCKS.length - 1);
+  });
+
+  it('keeps a Chinese term inside English text on one line', () => {
+    const blocks: Block[] = [
+      {
+        kind: 'text',
+        text: {
+          en: 'Equal cards go to their 上家 (双 / 贡).',
+          zh: '贡',
+        },
+      },
+    ];
+    render(
+      <LocaleProvider initial="en">
+        <LessonBody blocks={blocks} />
+      </LocaleProvider>,
+    );
+    const runs = screen.getByText('上家').parentElement!.querySelectorAll('span[lang="zh-CN"]');
+    expect([...runs].map((el) => el.textContent)).toEqual(['上家', '双 / 贡']);
+    for (const el of runs) expect(el).toHaveClass('whitespace-nowrap');
+  });
+
+  it('overlaps a 6-card row on a phone and spreads it when the row fits', () => {
+    const blocks: Block[] = [
+      {
+        kind: 'cards',
+        cards: ['S3', 'H3', 'C3', 'D3', 'S4', 'H4'],
+        caption: { en: 'Six cards', zh: '六张' },
+      },
+    ];
+    screenIsWide(false);
+    const narrow = render(
+      <LocaleProvider>
+        <LessonBody blocks={blocks} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole('list')).toHaveAttribute('data-overlap', 'true');
+    narrow.unmount();
+    vi.unstubAllGlobals();
+
+    screenIsWide(true);
+    render(
+      <LocaleProvider>
+        <LessonBody blocks={blocks} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole('list')).toHaveAttribute('data-overlap', 'false');
+    vi.unstubAllGlobals();
   });
 
   it('renders every block in Chinese', () => {

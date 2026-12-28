@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { CardCode, Rank } from '../../cards';
-import { useLocale, type Localized } from '../../i18n';
+import { LocalizedText, type Localized } from '../../i18n';
 import { Card, type CardSize } from './Card';
 
 /**
@@ -27,7 +27,6 @@ export function CardRow({
   overlap?: boolean;
   size?: CardSize;
 }) {
-  const { t } = useLocale();
   const captionId = useId();
   return (
     <figure className="flex flex-col gap-2" aria-labelledby={caption ? captionId : undefined}>
@@ -47,7 +46,7 @@ export function CardRow({
       </ul>
       {caption && (
         <figcaption id={captionId} className="text-sm text-base-content/80">
-          {t(caption)}
+          <LocalizedText text={caption} />
         </figcaption>
       )}
     </figure>

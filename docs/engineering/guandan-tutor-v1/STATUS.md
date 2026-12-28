@@ -24,6 +24,7 @@
 | 2026-12-27 | owner (Plannotator gate) | 41d874a47ef85f0bc1533c0d0bf690a1dacd5a3b5ae9392324bccc2dfce6a065 | round 3 APPROVED: design, spec, rules and all 11 tickets reviewed together |
 | 2026-12-27 | manager (ticket 01 review) | 7363305b000fbb8ef867587ec8d0604ca41b7831272a21c442cf939608de4e41 | amendment after ticket 01: small joker code `LJ` (not `SJ`), `ComboType` defined in `src/cards` and re-exported by `src/rules`, `document.title` owner named, error boundary above `LocaleProvider` |
 | 2026-12-27 | manager (ticket 06 review) | 8ce0c9d31a03c1ec8849be92ea400cd70c766eda25c17a64d8e2346e6bd83266 | amendment after ticket 06: `DrillQuestion.wildAs` names what each wild card in the play stands for |
+| 2026-12-27 | ticket 11 | 8a9b3aefc9f2a5da036b2adb85845bd52be6fffeaf2dc4686230baeb40bb8c5b | diagrams show the error boundary above LocaleProvider, matching main.tsx |
 
 ## Parallel plan
 

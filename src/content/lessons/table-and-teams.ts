@@ -1,12 +1,8 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 export const lesson: Lesson = {
-  id: 'table-and-teams',
-  title: { en: 'The table and teams', zh: '牌桌与队伍' },
-  summary: {
-    en: 'Four players, two teams, partners sitting opposite: meet the game and its goal.',
-    zh: '四个人分成两队，搭档面对面坐：先认识这个游戏和它的目标。',
-  },
+  ...requireLessonMeta('table-and-teams'),
   blocks: [
     { kind: 'heading', text: { en: 'Four players, two teams', zh: '四个人，两支队伍' } },
     {

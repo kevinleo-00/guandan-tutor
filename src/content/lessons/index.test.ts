@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getLesson, LESSONS, neighbors } from '.';
+import { LESSON_CATALOG } from './catalog';
 
 const CURRICULUM = [
   'table-and-teams',
@@ -16,6 +17,12 @@ const CURRICULUM = [
 describe('lesson registry', () => {
   it('lists the 9 lessons in curriculum order', () => {
     expect(LESSONS.map((l) => l.id)).toEqual(CURRICULUM);
+  });
+
+  it('ships the same id, title and summary the home page loads on its own', () => {
+    expect(LESSONS.map(({ id, title, summary }) => ({ id, title, summary }))).toEqual([
+      ...LESSON_CATALOG,
+    ]);
   });
 
   it('finds a lesson by id', () => {
