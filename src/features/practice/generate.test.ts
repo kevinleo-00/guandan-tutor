@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { classify, compare, isBomb, isWild, type BeatReason, type Combo } from '../../rules';
-import { bestReading, generateQuestion, type DrillQuestion } from './generate';
+import { RANKS, type CardCode } from '../../cards';
+import {
+  cardStrength,
+  classify,
+  compare,
+  isBomb,
+  isWild,
+  type BeatReason,
+  type Combo,
+} from '../../rules';
+import { bestReading, CASES, generateQuestion, type DrillQuestion } from './generate';
 
 /** mulberry32: a tiny seeded PRNG, so every run sees the same questions. */
 function seeded(seed: number): () => number {
@@ -111,6 +120,101 @@ describe('generateQuestion', () => {
   });
 });
 
+describe('wild cards in generated questions', () => {
+  const wildCount = (q: DrillQuestion) => q.play.cards.filter((c) => isWild(c, q.level)).length;
+
+  it('names what every wild card in the play stands for', () => {
+    for (const q of questions) {
+      expect(q.wildAs).toHaveLength(wildCount(q));
+      if (q.wildAs.length === 0) continue;
+      let i = 0;
+      const concrete = q.play.cards.map((c): CardCode => (isWild(c, q.level) ? q.wildAs[i++]! : c));
+      for (const sub of q.wildAs) {
+        expect(['LJ', 'BJ']).not.toContain(sub);
+      }
+      if (q.play.type === 'bomb') {
+        // 9- and 10-card bombs need third copies, which classify rejects: check the rank.
+        expect(new Set(concrete.map((c) => c.slice(1))).size).toBe(1);
+        expect(cardStrength(concrete[0]!, q.level)).toBe(q.play.strength);
+        continue;
+      }
+      // A wild card standing for itself stays wild in `concrete`, so look for the reading.
+      expect(classify(concrete, q.level)).toContainEqual(
+        expect.objectContaining({ type: q.play.type, strength: q.play.strength }),
+      );
+    }
+  });
+
+  it('names two different cards for two wild cards', () => {
+    const pairs = questions.filter((q) => q.wildAs.length === 2);
+    expect(pairs.length).toBeGreaterThan(10);
+    for (const q of pairs) {
+      if (q.wildAs[0] !== q.wildAs[1]) continue;
+      // The same card twice only where any other card would be a third copy (two decks).
+      const sub = q.wildAs[0]!;
+      const rank = sub.slice(1);
+      const others = (['S', 'H', 'C', 'D'] as const)
+        .map((suit): CardCode => `${suit}${rank}` as CardCode)
+        .filter((c) => c !== sub && !isWild(c, q.level));
+      for (const other of others) {
+        expect(
+          q.play.cards.filter((c) => c === other),
+          `${other} in ${q.play.cards}`,
+        ).toHaveLength(2);
+      }
+    }
+  });
+
+  it('never uses more than two wild cards in one question', () => {
+    for (const q of questions) expect(wildCount(q)).toBeLessThanOrEqual(2);
+  });
+
+  it('lets wild cards make bombs bigger, up to 10 cards', () => {
+    const wildBomb = (q: DrillQuestion) => q.play.type === 'bomb' && wildCount(q) > 0;
+    expect(questions.some((q) => wildBomb(q) && q.play.length === 5 && wildCount(q) === 1)).toBe(
+      true,
+    );
+    expect(questions.some((q) => wildBomb(q) && wildCount(q) === 2)).toBe(true);
+    expect(questions.some((q) => q.play.type === 'bomb' && q.play.length === 9)).toBe(true);
+    expect(questions.some((q) => q.play.type === 'bomb' && q.play.length === 10)).toBe(true);
+    expect(questions.some((q) => q.play.type === 'straightFlush' && wildCount(q) === 2)).toBe(true);
+  });
+
+  it.each(['wild', 'extend'] as const)(
+    'the %s case always puts a wild card in the play',
+    (kind) => {
+      for (let seed = 1; seed <= 2000; seed++) {
+        for (const level of RANKS) {
+          if (seed % 13 !== RANKS.indexOf(level)) continue;
+          const { onTable, playCards } = CASES[kind](seeded(seed), level);
+          const wilds = playCards.filter((c) => isWild(c, level)).length;
+          expect(wilds, `seed ${seed}`).toBeGreaterThan(0);
+          expect(wilds).toBeLessThanOrEqual(2);
+          expect(onTable.cards.some((c) => isWild(c, level))).toBe(false);
+        }
+      }
+    },
+  );
+
+  it('the extend case makes a bomb or straight flush from natural cards plus wild cards', () => {
+    for (let seed = 1; seed <= 500; seed++) {
+      const level = RANKS[seed % 13]!;
+      const { onTable, playCards } = CASES.extend(seeded(seed), level);
+      const best = bestReading(classify(playCards, level), onTable);
+      expect(['bomb', 'straightFlush']).toContain(best.type);
+    }
+  });
+
+  it('builds level-rank bombs only as big as the two decks allow', () => {
+    // The level rank has 6 natural cards (its 2 hearts are wild): every case must cope.
+    for (let seed = 1; seed <= 3000; seed++) {
+      for (const kind of Object.keys(CASES) as (keyof typeof CASES)[]) {
+        expect(() => CASES[kind](seeded(seed), RANKS[seed % 13]!)).not.toThrow();
+      }
+    }
+  });
+});
+
 describe('bestReading', () => {
   it('picks the strongest reading of a lone wild card, not classify()[0]', () => {
     const readings = classify(['H7'], '7');
@@ -141,5 +245,23 @@ describe('bestReading', () => {
     const readings = classify(['S4', 'D4', 'S5', 'D5', 'H7', 'H7'], '7');
     expect(readings.map((r) => r.type)).toEqual(expect.arrayContaining(['tube', 'plate']));
     expect(compare(bestReading(readings, table), table).reason).toBe('notHigher');
+  });
+
+  it('falls back to the strongest non-bomb by strength, whatever the reading order', () => {
+    // Tubes (to 5 or 6) and a plate (to 5) against a single: nothing beats, no same type.
+    const table = classify(['S9'], '7')[0]!;
+    const readings = classify(['S4', 'D4', 'S5', 'D5', 'H7', 'H7'], '7');
+    const best = { type: 'tube', strength: 6 };
+    expect(bestReading(readings, table)).toMatchObject(best);
+    expect(bestReading([...readings].reverse(), table)).toMatchObject(best);
+  });
+
+  it('falls back to bombs first, then strength, whatever the reading order', () => {
+    // Straights and straight flushes against a joker bomb: nothing beats, no same type.
+    const table = classify(['LJ', 'LJ', 'BJ', 'BJ'], '7')[0]!;
+    const readings = classify(['S3', 'S4', 'S5', 'S6', 'H7'], '7');
+    const best = { type: 'straightFlush', strength: 7 };
+    expect(bestReading(readings, table)).toMatchObject(best);
+    expect(bestReading([...readings].reverse(), table)).toMatchObject(best);
   });
 });

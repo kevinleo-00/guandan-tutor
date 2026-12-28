@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '../../i18n';
 import type { BeatReason } from '../../rules';
-import { REASON } from './strings';
+import { REASON, WILD_AS } from './strings';
 
 const ALL_REASONS: readonly BeatReason[] = [
   'higher',
@@ -26,9 +26,33 @@ describe('REASON', () => {
     expect(REASON.notHigher.zh).not.toMatch(/小/);
   });
 
+  const BEATS: readonly BeatReason[] = ['higher', 'bombBeatsNonBomb', 'biggerBomb'];
+
+  it.each(ALL_REASONS)('says whether the play beats the table for %s', (reason) => {
+    const beats = BEATS.includes(reason);
+    expect(REASON[reason].en.startsWith('Beats it')).toBe(beats);
+    expect(REASON[reason].zh.startsWith('能压过')).toBe(beats);
+  });
+
   it('uses plain hyphens, never em dashes', () => {
     for (const reason of ALL_REASONS) {
       for (const locale of LOCALES) expect(REASON[reason][locale]).not.toMatch(/—/);
     }
+  });
+});
+
+describe('WILD_AS', () => {
+  it('names one wild card and what it stands for', () => {
+    expect(WILD_AS.en('3 of hearts', ['10 of hearts'])).toBe(
+      'The wild card (3 of hearts) counts as the 10 of hearts.',
+    );
+    expect(WILD_AS.zh('红桃3', ['红桃10'])).toBe('逢人配（红桃3）当作红桃10。');
+  });
+
+  it('uses the plural for two wild cards', () => {
+    expect(WILD_AS.en('3 of hearts', ['10 of hearts', 'Jack of hearts'])).toBe(
+      'The two wild cards (3 of hearts) count as the 10 of hearts and the Jack of hearts.',
+    );
+    expect(WILD_AS.zh('红桃3', ['红桃10', '红桃J'])).toBe('两张逢人配（红桃3）当作红桃10和红桃J。');
   });
 });

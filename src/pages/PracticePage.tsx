@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { href } from '../app/router';
 import { useDocumentTitle } from '../app/useDocumentTitle';
-import type { CardCode, Rank } from '../cards';
+import { cardName, parseCard, type CardCode, type Rank } from '../cards';
 import { CardRow } from '../components/cards';
 import { celebrate } from '../components/celebrate';
 import { Mascot } from '../components/mascot/Mascot';
 import { getLesson } from '../content/lessons';
 import type { LessonId } from '../content/types';
-import { generateQuestion, type DrillQuestion } from '../features/practice';
+import { displayOrder, generateQuestion, type DrillQuestion } from '../features/practice';
 import {
   ANSWER,
   BOMB_NAME,
@@ -25,19 +25,23 @@ import {
   STREAK,
   TABLE_COMBO,
   TITLE,
-  WILD_NOTE,
+  WILD_AS,
   WRONG,
   YES,
   YOUR_PLAY,
 } from '../features/practice/strings';
 import { useLocale } from '../i18n';
-import { comboName, isWild, type Combo } from '../rules';
+import { comboName, type Combo } from '../rules';
 
 /** A celebration every this many right answers in a row. */
 const CELEBRATE_EVERY = 5;
 
-/** Rows longer than this overlap, so a 10-card bomb still fits a 360px phone on one line. */
-const OVERLAP_FROM = 6;
+/**
+ * Rows of this many cards or more overlap. Five medium cards side by side need 304px, more than
+ * a 360px phone leaves inside the page and box padding; overlapped, even 10 cards need only
+ * 308px, which the phone padding below (12px + 12px on each side) leaves room for.
+ */
+const OVERLAP_FROM = 5;
 
 const defaultGenerate = () => generateQuestion(Math.random);
 
@@ -51,7 +55,8 @@ function LessonLink({ id }: { id: LessonId }) {
   ) : null;
 }
 
-function Hand({ label, cards, level }: { label: string; cards: readonly CardCode[]; level: Rank }) {
+function Hand({ label, combo, level }: { label: string; combo: Combo; level: Rank }) {
+  const cards = displayOrder(combo, level);
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">
@@ -96,7 +101,7 @@ function AnswerButton({
       disabled={answered}
       aria-pressed={answered ? picked : undefined}
       onClick={onClick}
-      className={`btn min-w-24 flex-1 sm:flex-none ${style.base} ${picked ? style.picked : ''}`}
+      className={`btn min-w-24 flex-1 sm:flex-none ${style.base} ${picked ? style.picked : 'disabled:text-base-content/60'}`}
     >
       {label}
     </button>
@@ -167,11 +172,15 @@ export function PracticePage({
     combo.type === 'bomb'
       ? t(BOMB_NAME)(t(comboName.bomb), combo.length)
       : t(comboName[combo.type]);
-  const playHasWild = question.play.cards.some((c) => isWild(c, question.level));
+  const cardLabel = (code: CardCode) => t(cardName(parseCard(code)));
+  const wildLine =
+    question.wildAs.length > 0
+      ? t(WILD_AS)(cardLabel(`H${question.level}`), question.wildAs.map(cardLabel))
+      : undefined;
   const review = t(REVIEW);
 
   return (
-    <main className="mx-auto flex w-full max-w-content flex-col gap-4 p-4">
+    <main className="mx-auto flex w-full max-w-content flex-col gap-4 px-3 py-4 sm:p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-2xl font-bold">{t(TITLE)}</h1>
@@ -195,10 +204,10 @@ export function PracticePage({
         </div>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-box bg-base-200 p-4 shadow-sm sm:p-6">
+      <section className="flex flex-col gap-4 rounded-box bg-base-200 p-3 shadow-sm sm:p-6">
         <span className="badge badge-accent badge-lg font-bold">{t(LEVEL)(question.level)}</span>
-        <Hand label={t(ON_TABLE)} cards={question.onTable.cards} level={question.level} />
-        <Hand label={t(YOUR_PLAY)} cards={question.play.cards} level={question.level} />
+        <Hand label={t(ON_TABLE)} combo={question.onTable} level={question.level} />
+        <Hand label={t(YOUR_PLAY)} combo={question.play} level={question.level} />
         <div role="group" aria-labelledby={questionId} className="flex flex-col gap-3">
           <p id={questionId} className="text-lg font-bold">
             {t(QUESTION)}
@@ -223,30 +232,40 @@ export function PracticePage({
         </div>
       </section>
 
-      <div aria-live="polite">
-        {answered && (
-          <div
-            className={`alert flex items-start gap-3 ${correct ? 'alert-success' : 'alert-warning'}`}
-          >
-            <Mascot mood={correct ? 'cheer' : 'oops'} size={56} />
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <p className="text-lg font-bold">{t(correct ? CORRECT : WRONG)}</p>
-              <p className="font-semibold">{t(ANSWER)(question.answer)}</p>
-              <p>{t(TABLE_COMBO)(name(question.onTable))}</p>
-              <p>{t(PLAY_COMBO)(name(question.play))}</p>
-              <p>{t(REASON[question.reason])}</p>
-              {playHasWild && <p>{t(WILD_NOTE)}</p>}
-              <button
-                ref={nextButton}
-                type="button"
-                onClick={next}
-                className="btn btn-neutral mt-2 self-start"
-              >
-                {t(NEXT)}
-              </button>
-            </div>
+      {/* The wrappers stay mounted so the status region exists before it is filled. */}
+      <div
+        className={
+          answered
+            ? `alert flex items-start gap-3 ${correct ? 'alert-success' : 'alert-warning'}`
+            : ''
+        }
+      >
+        {answered && <Mascot mood={correct ? 'cheer' : 'oops'} size={56} />}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {/* Text only, so screen readers announce just the feedback. */}
+          <div role="status" className="flex flex-col gap-1">
+            {answered && (
+              <>
+                <p className="text-lg font-bold">{t(correct ? CORRECT : WRONG)}</p>
+                <p className="font-semibold">{t(ANSWER)(question.answer)}</p>
+                <p>{t(TABLE_COMBO)(name(question.onTable))}</p>
+                <p>{t(PLAY_COMBO)(name(question.play))}</p>
+                <p>{t(REASON[question.reason])}</p>
+                {wildLine && <p>{wildLine}</p>}
+              </>
+            )}
           </div>
-        )}
+          {answered && (
+            <button
+              ref={nextButton}
+              type="button"
+              onClick={next}
+              className="btn btn-neutral mt-2 self-start"
+            >
+              {t(NEXT)}
+            </button>
+          )}
+        </div>
       </div>
     </main>
   );

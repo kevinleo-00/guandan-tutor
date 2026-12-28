@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageSwitch } from '../app/LanguageSwitch';
 import type { CardCode, Rank } from '../cards';
 import { celebrate } from '../components/celebrate';
-import { bestReading, type DrillQuestion } from '../features/practice';
+import { bestReading, wildSubstitution, type DrillQuestion } from '../features/practice';
 import { LocaleProvider, type Locale } from '../i18n';
 import { classify, compare } from '../rules';
 import { PracticePage } from './PracticePage';
@@ -18,7 +18,14 @@ function question(level: Rank, table: CardCode[], play: CardCode[]): DrillQuesti
   const onTable = readings[0]!;
   const best = bestReading(classify(play, level), onTable);
   const { beats, reason } = compare(best, onTable);
-  return { level, onTable, play: best, answer: beats, reason };
+  return {
+    level,
+    onTable,
+    play: best,
+    answer: beats,
+    reason,
+    wildAs: wildSubstitution(best, level),
+  };
 }
 
 /** Pair of 9s beats a pair of 5s at level 7. */
@@ -39,7 +46,7 @@ function renderPage(questions: DrillQuestion[], locale: Locale = 'en') {
 }
 
 const score = () => screen.getByTestId('score');
-const liveRegion = () => document.querySelector('[aria-live="polite"]') as HTMLElement;
+const liveRegion = () => screen.getByRole('status');
 
 beforeEach(() => {
   vi.mocked(celebrate).mockClear();
@@ -94,7 +101,7 @@ describe('PracticePage', () => {
     expect(
       feedback.getByText("Beats it: same type and number of cards, and it's higher."),
     ).toBeInTheDocument();
-    expect(liveRegion().querySelector('.alert')).toHaveClass('alert-success');
+    expect(liveRegion().closest('.alert')).toHaveClass('alert-success');
     expect(score()).toHaveTextContent('1 / 1');
     expect(screen.getByRole('button', { name: 'Next question' })).toHaveFocus();
   });
@@ -108,7 +115,7 @@ describe('PracticePage', () => {
     expect(feedback.getByText('On the table: Triple')).toBeInTheDocument();
     expect(feedback.getByText('Your play: Pair')).toBeInTheDocument();
     expect(feedback.getByText(/^Can't beat it: you must follow with the same type/)).toBeVisible();
-    expect(liveRegion().querySelector('.alert')).toHaveClass('alert-warning');
+    expect(liveRegion().closest('.alert')).toHaveClass('alert-warning');
     expect(score()).toHaveTextContent('0 / 1');
   });
 
@@ -156,8 +163,66 @@ describe('PracticePage', () => {
     expect(feedback.getByText('Your play: Bomb (5 cards)')).toBeInTheDocument();
     expect(feedback.getByText("Beats it: it's a bigger bomb.")).toBeInTheDocument();
     expect(
-      feedback.getByText('The wild card counts as whichever card helps your play the most.'),
+      feedback.getByText('The wild card (7 of hearts) counts as the 9 of spades.'),
     ).toBeInTheDocument();
+  });
+
+  it('names what two wild cards stand for, in Chinese too', async () => {
+    const { user } = renderPage([question('3', ['S9', 'D9'], ['H3', 'H3'])], 'zh');
+    await user.click(screen.getByRole('button', { name: '能' }));
+    expect(
+      within(liveRegion()).getByText('两张逢人配（红桃3）当作黑桃3和梅花3。'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows cards by rank, then suit, with wild cards last', () => {
+    renderPage([question('7', ['DK', 'SK', 'C4', 'HK', 'S4'], ['H7', 'D9', 'S9', 'C9'])]);
+    const names = (region: string) =>
+      within(screen.getByRole('region', { name: region }))
+        .getAllByRole('img')
+        .map((c) => c.getAttribute('aria-label'));
+    expect(names('On the table')).toEqual([
+      '4 of spades',
+      '4 of clubs',
+      'King of spades',
+      'King of hearts',
+      'King of diamonds',
+    ]);
+    expect(names('Your play')).toEqual([
+      '9 of spades',
+      '9 of clubs',
+      '9 of diamonds',
+      '7 of hearts, level card, wild card',
+    ]);
+  });
+
+  it('overlaps rows of 5 or more cards so they fit one line on a phone', () => {
+    renderPage([question('9', ['S3', 'D4', 'C5', 'H6', 'S7'], ['S9', 'C9'])]);
+    const row = (region: string) =>
+      within(screen.getByRole('region', { name: region })).getByRole('list');
+    expect(row('On the table')).toHaveAttribute('data-overlap', 'true');
+    expect(row('Your play')).toHaveAttribute('data-overlap', 'false');
+  });
+
+  it('keeps the feedback text in a status region, with the next button outside it', async () => {
+    const { user } = renderPage([PAIR_BEATS]);
+    expect(liveRegion()).toBeEmptyDOMElement();
+    await user.click(screen.getByRole('button', { name: 'Yes' }));
+    expect(liveRegion()).toHaveTextContent('Nice! 🎉');
+    expect(within(liveRegion()).queryByRole('button')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Next question' })).toBeInTheDocument();
+  });
+
+  it('keeps the unpicked answer readable and the picked one in color', async () => {
+    const { user } = renderPage([PAIR_BEATS]);
+    await user.click(screen.getByRole('button', { name: 'Yes' }));
+    const yes = screen.getByRole('button', { name: 'Yes' });
+    const no = screen.getByRole('button', { name: 'No' });
+    expect(yes).toBeDisabled();
+    expect(yes).toHaveAttribute('aria-pressed', 'true');
+    expect(yes.className).toMatch(/\bdisabled:text-primary-content\b/);
+    expect(no).toHaveAttribute('aria-pressed', 'false');
+    expect(no.className).toMatch(/\bdisabled:text-base-content\/60\b/);
   });
 
   it('moves on to a new question and keeps the score', async () => {

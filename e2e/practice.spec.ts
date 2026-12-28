@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const VIEWPORTS = [
   { name: 'phone', width: 360, height: 740 },
+  { name: 'phone', width: 375, height: 740 },
   { name: 'desktop', width: 1280, height: 800 },
 ];
 
@@ -44,19 +45,27 @@ for (const viewport of VIEWPORTS) {
   test.describe(`on a ${viewport.width}px ${viewport.name}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height }, locale: 'en-US' });
 
-    test('answering 3 questions updates the score', async ({ page }) => {
+    test('grades each answer against the answer it shows', async ({ page }) => {
       await page.goto('./#/practice');
       await expect(page.getByRole('heading', { level: 1, name: 'Practice' })).toBeVisible();
       await expect(page).toHaveTitle('Practice - Guandan Tutor');
       await expect(page.getByText(/^Level: /)).toBeVisible();
-      await expect(page.getByTestId('score')).toHaveText('0 / 0');
+      const score = page.getByTestId('score');
+      await expect(score).toHaveText('0 / 0');
       await expectNoHorizontalScroll(page);
 
-      for (let n = 1; n <= 3; n++) {
-        await page.getByRole('button', { name: n % 2 ? 'Yes' : 'No' }).click();
-        await expect(page.getByTestId('score')).toHaveText(new RegExp(`^[0-${n}] / ${n}$`));
-        const feedback = page.locator('[aria-live="polite"]');
-        await expect(feedback.getByText(/^(Nice! 🎉|Almost - here's why)$/)).toBeVisible();
+      const feedback = page.getByRole('status');
+      let right = 0;
+      for (let n = 1; n <= 6; n++) {
+        const saidYes = n % 3 !== 0;
+        await page.getByRole('button', { name: saidYes ? 'Yes' : 'No' }).click();
+        const answer = await feedback.getByText(/^Answer: (yes|no)\b/).textContent();
+        const correct = answer!.startsWith('Answer: yes') === saidYes;
+        if (correct) right++;
+        await expect(score).toHaveText(`${right} / ${n}`);
+        await expect(
+          feedback.getByText(correct ? 'Nice! 🎉' : "Almost - here's why", { exact: true }),
+        ).toBeVisible();
         await expect(feedback.getByText(/^On the table: /)).toBeVisible();
         await expect(feedback.getByText(/^Your play: /)).toBeVisible();
         await expectNoHorizontalScroll(page);
@@ -66,6 +75,25 @@ for (const viewport of VIEWPORTS) {
         await next.click();
         await expect(page.getByRole('button', { name: 'Yes' })).toBeFocused();
       }
+    });
+
+    test('every card row stays on one line, 5-card rows included', async ({ page }) => {
+      await page.goto('./#/practice');
+      const longest = new Set<number>();
+      for (let n = 0; n < 60 && !longest.has(5); n++) {
+        for (const name of ['On the table', 'Your play']) {
+          const cards = page.getByRole('region', { name }).getByRole('img');
+          const count = await cards.count();
+          const tops = new Set<number>();
+          for (let i = 0; i < count; i++)
+            tops.add(Math.round((await cards.nth(i).boundingBox())!.y));
+          expect(tops.size, `${name}: ${count} cards on one line`).toBe(1);
+          longest.add(count);
+        }
+        await page.getByRole('button', { name: 'Yes' }).click();
+        await page.getByRole('button', { name: 'Next question' }).click();
+      }
+      expect(longest.has(5)).toBe(true);
     });
 
     test('switching language keeps the current question and score', async ({ page }) => {
@@ -85,7 +113,7 @@ for (const viewport of VIEWPORTS) {
 
       await page.getByRole('button', { name: '能', exact: true }).click();
       await expect(
-        page.locator('[aria-live="polite"]').getByText(/^(答对啦！🎉|差一点～看看为什么)$/),
+        page.getByRole('status').getByText(/^(答对啦！🎉|差一点～看看为什么)$/),
       ).toBeVisible();
       await expect(page.getByRole('button', { name: '下一题' })).toBeVisible();
       await expectNoHorizontalScroll(page);

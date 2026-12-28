@@ -87,8 +87,15 @@ export const BOMB_NAME: Localized<(name: string, cards: number) => string> = {
   en: (name, cards) => `${name} (${cards} cards)`,
   zh: (name, cards) => `${name}（${cards}张）`,
 };
-export const WILD_NOTE: Localized = {
-  en: 'The wild card counts as whichever card helps your play the most.',
-  zh: '逢人配按对你最有利的那张牌来算。',
+/** What the wild cards stand for, named with `cardName`: one or two wild cards. */
+export const WILD_AS: Localized<(wild: string, as: readonly string[]) => string> = {
+  en: (wild, as) =>
+    as.length === 1
+      ? `The wild card (${wild}) counts as the ${as[0]}.`
+      : `The two wild cards (${wild}) count as the ${as.join(' and the ')}.`,
+  zh: (wild, as) =>
+    as.length === 1
+      ? `逢人配（${wild}）当作${as[0]}。`
+      : `两张逢人配（${wild}）当作${as.join('和')}。`,
 };
 export const NEXT: Localized = { en: 'Next question', zh: '下一题' };

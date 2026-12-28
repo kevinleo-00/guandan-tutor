@@ -6,6 +6,8 @@ Status: waiting for owner approval. No production code until this exact file is 
 
 Amended 2026-12-27 after ticket 01 review (accepted by the manager; the amended file's sha256 is recorded in STATUS.md): the small joker's card code is `LJ` ("little joker"), not `SJ`, because `SJ` is the jack of spades; `ComboType` is defined in `src/cards` and the rules engine re-exports it; `document.title` ownership is named; the error boundary sits above `LocaleProvider` in `main.tsx`.
 
+Amended 2026-12-27 after ticket 06 review (accepted by the manager; the new sha256 is recorded in STATUS.md): `DrillQuestion` gains `wildAs`, the card each wild card in the play stands for, so drill feedback can name it.
+
 ## Requirements and constraints
 
 - Teach a complete beginner the full rules of Guandan through about 9 short lessons, a "can it beat?" practice drill and a glossary.
@@ -272,7 +274,10 @@ export function useRoute(): Route;                     // subscribes to hashchan
 ### Practice drill (`src/features/practice/`)
 
 ```ts
-export interface DrillQuestion { level: Rank; onTable: Combo; play: Combo; answer: boolean; reason: BeatReason }
+export interface DrillQuestion {
+  level: Rank; onTable: Combo; play: Combo; answer: boolean; reason: BeatReason;
+  wildAs: readonly CardCode[];   // what each wild card in play.cards stands for, in order; [] if none
+}
 export function generateQuestion(rng: () => number): DrillQuestion;  // seeded rng for tests
 ```
 
