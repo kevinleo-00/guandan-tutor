@@ -12,7 +12,7 @@ function watchErrors(page: Page): string[] {
 
 const PAGES = [
   { hash: '#/', en: 'Guandan Tutor', zh: '掼蛋入门' },
-  { hash: '#/lesson/table-and-teams', en: 'Lesson', zh: '课程' },
+  { hash: '#/lesson/table-and-teams', en: 'The table and teams', zh: '牌桌与队伍' },
   { hash: '#/practice', en: 'Practice', zh: '练习' },
   { hash: '#/glossary', en: 'Glossary', zh: '术语表' },
   { hash: '#/this-page-does-not-exist', en: 'Page not found', zh: '页面不存在' },

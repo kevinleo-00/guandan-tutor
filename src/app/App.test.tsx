@@ -19,7 +19,7 @@ describe('App', () => {
 
   it.each([
     ['#/', 'Guandan Tutor'],
-    ['#/lesson/table-and-teams', 'Lesson'],
+    ['#/lesson/table-and-teams', 'The table and teams'],
     ['#/practice', 'Practice'],
     ['#/glossary', 'Glossary'],
     ['#/nowhere', 'Page not found'],
