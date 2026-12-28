@@ -79,6 +79,7 @@ for (const viewport of VIEWPORTS) {
 
     test('every card row stays on one line, 5-card rows included', async ({ page }) => {
       await page.goto('./#/practice');
+      await expect(page.getByRole('heading', { level: 1, name: 'Practice' })).toBeVisible();
       const longest = new Set<number>();
       for (let n = 0; n < 60 && !longest.has(5); n++) {
         for (const name of ['On the table', 'Your play']) {
@@ -100,6 +101,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await page.goto('./#/practice');
+      await expect(page.getByRole('heading', { level: 1, name: 'Practice' })).toBeVisible();
       // Same 16px page padding as the other pages.
       expect(
         await page.evaluate<string>("getComputedStyle(document.querySelector('main')).paddingLeft"),

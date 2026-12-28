@@ -1,12 +1,8 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 export const lesson: Lesson = {
-  id: 'table-and-teams',
-  title: { en: 'The table and teams', zh: '牌桌与队伍' },
-  summary: {
-    en: 'Four players, two teams, partners sitting opposite: meet the game and its goal.',
-    zh: '四个人分成两队，搭档面对面坐：先认识这个游戏和它的目标。',
-  },
+  ...requireLessonMeta('table-and-teams'),
   blocks: [
     { kind: 'heading', text: { en: 'Four players, two teams', zh: '四个人，两支队伍' } },
     {
@@ -20,7 +16,7 @@ export const lesson: Lesson = {
       kind: 'seating',
       caption: {
         en: 'Partners sit opposite each other, so the seats alternate between the two teams.',
-        zh: '搭档面对面坐，所以两队的座位是交替的。',
+        zh: '搭档面对面坐，所以两队的人一个隔一个坐。',
       },
     },
     {
@@ -49,7 +45,7 @@ export const lesson: Lesson = {
     {
       kind: 'text',
       text: {
-        en: 'Each team has a level (级), a bit like a ladder your team climbs. Both teams start at 2. When your team wins a deal, your level goes up by 1, 2 or 3, depending on how early your partner also finishes. Levels run 2, 3, 4 ... 10, J, Q, K, A. The first team to climb from 2 all the way up to A, and then win a deal played at A without the partner finishing last, wins the match (整场). Lesson 9 explains the details.',
+        en: 'Each team has a level (级), a bit like a ladder your team climbs. Both teams start at 2. When your team wins a deal, your level goes up by 1, 2 or 3, depending on how early your partner also finishes. Levels run 2, 3, 4 ... 10, J, Q, K, A. The first team to climb from 2 all the way up to A, and then win a deal played at A without your partner finishing last, wins the match (整场). Lesson 9 explains the details.',
         zh: '每队都有一个级，有点像一级级往上爬的台阶。两队都从2开始打。你们队赢下一局，级数就往上升1级、2级或3级，看搭档走得有多早。级数的顺序是2、3、4……10、J、Q、K、A。哪队先从2一路打到A，再在打A的一局里赢下来（而且搭档不是末游），就赢得整场比赛。具体规则第9课再讲。',
       },
     },

@@ -38,6 +38,46 @@ describe('Quiz', () => {
     expect(screen.getByRole('img', { name: 'Big joker' })).toBeInTheDocument();
   });
 
+  it('overlaps a 5-card question on a phone and spreads it when the row fits', () => {
+    const quiz: QuizBlock = {
+      ...WITH_CARDS,
+      cards: ['S3', 'H4', 'C5', 'D6', 'S7'],
+    };
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    const { unmount } = render(
+      <LocaleProvider>
+        <Quiz quiz={quiz} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole('list')).toHaveAttribute('data-overlap', 'true');
+    unmount();
+
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query === '(min-width: 720px)',
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    render(
+      <LocaleProvider>
+        <Quiz quiz={quiz} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole('list')).toHaveAttribute('data-overlap', 'false');
+    vi.unstubAllGlobals();
+  });
+
   it('marks a right answer correct, explains it and reports it', async () => {
     const { user, onCorrect } = renderQuiz();
     await user.click(screen.getByRole('radio', { name: 'Opposite you' }));

@@ -98,12 +98,26 @@ export const WILD_AS: Localized<(wild: string, as: readonly string[]) => string>
       ? `逢人配（${wild}）当作${as[0]}。`
       : `两张逢人配（${wild}）当作${as.join('和')}。`,
 };
+/** English rank words for "counts as a king" and "count as kings"; number ranks stay digits. */
+const EN_RANK_WORD: Partial<Record<string, string>> = {
+  J: 'jack',
+  Q: 'queen',
+  K: 'king',
+  A: 'ace',
+};
+const enRank = (rank: string, count: number) => {
+  const word = EN_RANK_WORD[rank];
+  if (count > 1) return `${word ?? rank}s`;
+  if (word) return `${word === 'ace' ? 'an' : 'a'} ${word}`;
+  return `${rank === '8' ? 'an' : 'a'} ${rank}`;
+};
+
 /** A bomb of one rank: only the rank matters, as a third copy of a card can't exist. */
 export const WILD_RANK: Localized<(wild: string, count: number, rank: string) => string> = {
   en: (wild, count, rank) =>
     count === 1
-      ? `The wild card (${wild}) counts as ${rank === 'A' || rank === '8' ? 'an' : 'a'} ${rank}.`
-      : `Both wild cards (${wild}) count as ${rank}.`,
+      ? `The wild card (${wild}) counts as ${enRank(rank, 1)}.`
+      : `Both wild cards (${wild}) count as ${enRank(rank, count)}.`,
   zh: (wild, count, rank) =>
     count === 1 ? `逢人配（${wild}）当作${rank}。` : `两张逢人配（${wild}）都当作${rank}。`,
 };
@@ -114,6 +128,13 @@ export const WILD_SELF: Localized<(wild: string, count: number) => string> = {
       ? `The wild card (${wild}) plays as itself here.`
       : `Both wild cards (${wild}) play as themselves here.`,
   zh: (wild, count) =>
-    count === 1 ? `逢人配（${wild}）在这里就当它本身。` : `两张逢人配（${wild}）在这里都当它本身。`,
+    count === 1
+      ? `逢人配（${wild}）在这里就当它本身。`
+      : `两张逢人配（${wild}）在这里都当它们本身。`,
+};
+/** Two wild cards: one plays as itself, the other stands for `as`. */
+export const WILD_MIXED: Localized<(wild: string, as: string) => string> = {
+  en: (wild, as) => `One wild card (${wild}) plays as itself and the other counts as the ${as}.`,
+  zh: (wild, as) => `一张逢人配（${wild}）当它本身，另一张当作${as}。`,
 };
 export const NEXT: Localized = { en: 'Next question', zh: '下一题' };

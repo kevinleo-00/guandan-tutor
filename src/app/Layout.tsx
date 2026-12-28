@@ -36,13 +36,37 @@ function currentFor(section: Section, route: Route): 'page' | 'true' | undefined
 
 const CONTENT_ID = 'page-content';
 
-/** Focuses the page's <h1> (made focusable with tabIndex -1), or the content wrapper if it has none. */
+/** Waits for a lazy page's heading, then focuses it. One observer at a time. */
+let pendingFocus: MutationObserver | undefined;
+
+/** Focuses the page's h1 once it is mounted. A lazy page has no heading until its chunk loads. */
 function focusPage(content: HTMLElement | null) {
   if (!content) return;
+  pendingFocus?.disconnect();
+  const finish = () => {
+    const heading = content.querySelector('h1');
+    if (!heading) return false;
+    if (!focusHeading(content)) return false;
+    pendingFocus?.disconnect();
+    return true;
+  };
+  if (finish()) return;
+  // The skip link can be used while the page chunk is still loading.
+  pendingFocus = new MutationObserver(() => {
+    queueMicrotask(finish);
+  });
+  pendingFocus.observe(content, { childList: true, subtree: true });
+}
+
+/** Focuses the page heading once it is mounted and not hidden. Returns false while a lazy page is still loading. */
+function focusHeading(content: HTMLElement): boolean {
   const heading = content.querySelector('h1');
-  const target = heading ?? content;
-  if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
-  target.focus({ preventScroll: true });
+  if (!heading) return false;
+  const style = getComputedStyle(heading);
+  if (style.display === 'none' || style.visibility === 'hidden') return false;
+  if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  return true;
 }
 
 /**
@@ -58,14 +82,36 @@ export function Layout({ children }: { children: ReactNode }) {
 
   // Keyed on `children`, not on this component's own `route`: Layout can see a new hash and
   // re-render before App passes in the new page, and focus must land on the page that is
-  // mounted. New children with an unchanged route (a language change never brings new
-  // children) and the first mount keep the browser's own scroll and focus.
+  // mounted. A lazy page has no heading until Suspense resolves, so focus waits for that
+  // heading. Scroll always resets: restoring the home list would leave the new heading
+  // below the fold. A language change and the first mount keep the browser's own scroll
+  // and focus. The route key is recorded only after the heading is focused, so a strict-mode
+  // remount of this effect still waits for a lazy page.
   useEffect(() => {
     const routeKey = href(parseHash(window.location.hash));
     if (routeKey === lastRouteKey.current) return;
-    lastRouteKey.current = routeKey;
     window.scrollTo(0, 0);
-    focusPage(content.current);
+
+    const contentEl = content.current;
+    if (!contentEl) return;
+    let observer: MutationObserver | undefined;
+    // After the DOM mutation, not during it: focusing inside the observer callback lands on
+    // a heading React is about to replace.
+    const finish = () => {
+      if (href(parseHash(window.location.hash)) !== routeKey) return;
+      if (!focusHeading(contentEl)) return;
+      lastRouteKey.current = routeKey;
+      observer?.disconnect();
+    };
+    if (!focusHeading(contentEl)) {
+      observer = new MutationObserver(() => {
+        queueMicrotask(finish);
+      });
+      observer.observe(contentEl, { childList: true, subtree: true });
+    } else {
+      lastRouteKey.current = routeKey;
+    }
+    return () => observer?.disconnect();
   }, [children]);
 
   return (

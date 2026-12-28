@@ -65,6 +65,30 @@ describe('GlossaryPage', () => {
     expect(within(zhWild).getByText('Wild card')).toHaveAttribute('lang', 'en');
   });
 
+  it('keeps a Chinese term inside an English definition on one line', () => {
+    renderGlossary('en');
+    const term = screen.getByText('红桃级牌');
+    expect(term).toHaveAttribute('lang', 'zh-CN');
+    expect(term).toHaveClass('whitespace-nowrap');
+  });
+
+  it('lists every section in a table of contents', () => {
+    renderGlossary('en');
+    const toc = screen.getByRole('navigation', { name: 'On this page' });
+    expect(
+      within(toc)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(GLOSSARY_GROUPS.map(({ title }) => title.en));
+
+    renderGlossary('zh');
+    expect(
+      within(screen.getByRole('navigation', { name: '本页目录' }))
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(GLOSSARY_GROUPS.map(({ title }) => title.zh));
+  });
+
   it('marks Chinese text inside English definitions as zh-CN', () => {
     renderGlossary('en');
     const wild = screen.getByRole('heading', { level: 3, name: 'Wild card · 逢人配' });

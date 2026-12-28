@@ -151,7 +151,13 @@ describe('glossary data', () => {
     });
     expect(byId('next-player')?.definition.en).toMatch(/right after you.*your right/);
     expect(byId('next-player')?.definition.zh).toContain('右手边');
-    expect(byId('previous-player')?.definition.en).toMatch(/right before you, on your left/);
+    expect(byId('previous-player')?.definition.en).toMatch(/right before you.*on your left/);
     expect(byId('previous-player')?.definition.zh).toContain('左手边');
+  });
+
+  it('says 上家 is the player right before you because play goes counterclockwise', () => {
+    const entry = GLOSSARY.find((e) => e.id === 'previous-player');
+    expect(entry?.definition.en).toMatch(/since play goes counterclockwise/);
+    expect(entry?.definition.zh).toBe('出牌时紧挨在你前面的人，也就是你左手边的人。');
   });
 });

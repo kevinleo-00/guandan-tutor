@@ -1,12 +1,8 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 export const lesson: Lesson = {
-  id: 'winning-the-match',
-  title: { en: 'Winning the match', zh: '赢得整场' },
-  summary: {
-    en: 'How a team wins the match at level A, plus beginner tips.',
-    zh: '怎样过A赢下整场，外加新手小贴士。',
-  },
+  ...requireLessonMeta('winning-the-match'),
   blocks: [
     {
       kind: 'text',

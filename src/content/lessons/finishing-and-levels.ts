@@ -1,12 +1,8 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 export const lesson: Lesson = {
-  id: 'finishing-and-levels',
-  title: { en: 'Finishing and levels', zh: '名次与升级' },
-  summary: {
-    en: 'How the finishing order of a deal moves your team up the levels.',
-    zh: '一局里谁先出完，决定你们队能升几级。',
-  },
+  ...requireLessonMeta('finishing-and-levels'),
   blocks: [
     {
       kind: 'text',

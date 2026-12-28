@@ -3,7 +3,7 @@ import type { CardCode, Rank } from '../../cards';
 import { classify } from '../../rules';
 import { bestReading } from './generate';
 import { describeWilds, displayOrder } from './display';
-import { generateQuestion } from './generate';
+import { generateQuestion, type DrillQuestion } from './generate';
 
 /** The cards of the strongest reading, in display order. */
 function shown(cards: CardCode[], level: Rank): CardCode[] {
@@ -44,13 +44,48 @@ describe('describeWilds', () => {
       const q = generateQuestion(rng);
       const line = describeWilds(q);
       expect(line === undefined).toBe(q.wildAs.length === 0);
+      const bombRank = q.play.type === 'bomb' ? q.wildAs[0]?.slice(1) : undefined;
+      if (line && bombRank === q.level) expect(line.en).toMatch(/as (itself|themselves) here/);
       if (line && q.play.type === 'bomb') {
         expect(line.en).toMatch(
-          /^(The wild card|Both wild cards) \(.+\) (counts? as (an? )?[0-9JQKA]+|plays? as (itself|themselves) here)\.$/,
+          /^(The wild card|Both wild cards) \(.+\) (counts? as (an? )?([0-9]+s?|(jack|queen|king|ace)s?)|plays? as (itself|themselves) here)\.$/,
         );
         // Past the wild card's own name, a bomb line never names a suit.
         expect(line.en.replace(/\(.+?\)/, '')).not.toMatch(/ of (spades|hearts|clubs|diamonds)/);
       }
     }
+  });
+
+  /** A question whose play is the strongest reading of `cards`. */
+  const question = (cards: CardCode[], level: Rank, wildAs: CardCode[]): DrillQuestion => {
+    const readings = classify(cards, level);
+    const play = bestReading(readings, readings[0]!);
+    return {
+      level,
+      onTable: play,
+      play,
+      answer: false,
+      reason: 'notHigher',
+      wildAs,
+    };
+  };
+
+  it('words a wild card playing as itself next to one standing in for another card', () => {
+    const q = question(['S8', 'S9', 'H7', 'H7', 'SQ'], '7', ['H7', 'S10']);
+    expect(describeWilds(q)).toEqual({
+      en: 'One wild card (7 of hearts) plays as itself and the other counts as the 10 of spades.',
+      zh: '一张逢人配（红桃7）当它本身，另一张当作黑桃10。',
+    });
+    const reversed = question(['S8', 'S9', 'H7', 'H7', 'SQ'], '7', ['S10', 'H7']);
+    expect(describeWilds(reversed)?.en).toBe(
+      'One wild card (7 of hearts) plays as itself and the other counts as the 10 of spades.',
+    );
+  });
+
+  it('names a bomb rank by name and says level-rank bombs play the wild card as itself', () => {
+    const kings = question(['SK', 'HK', 'CK', 'H7', 'H7'], '7', ['SK', 'SK']);
+    expect(describeWilds(kings)?.en).toBe('Both wild cards (7 of hearts) count as kings.');
+    const sevens = question(['S7', 'C7', 'D7', 'H7'], '7', ['H7']);
+    expect(describeWilds(sevens)?.en).toBe('The wild card (7 of hearts) plays as itself here.');
   });
 });

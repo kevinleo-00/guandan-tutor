@@ -85,6 +85,18 @@ for (const viewport of VIEWPORTS) {
       );
     });
 
+    test('anchored content clears the sticky header', async ({ page }) => {
+      await page.goto('./');
+      const aligned = await page.evaluate<boolean>(
+        `(() => {
+          const header = document.querySelector('header').getBoundingClientRect().height;
+          const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+          return Math.abs(pad - header) < 1;
+        })()`,
+      );
+      expect(aligned).toBe(true);
+    });
+
     test('a route change scrolls to the top and focuses the new page', async ({ page }) => {
       await page.goto('./');
       await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');

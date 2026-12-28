@@ -181,14 +181,14 @@ describe('PracticePage', () => {
   it.each<[Locale, string, DrillQuestion]>([
     ['en', 'The wild card (7 of hearts) counts as a 9.', NINES_BOMB],
     ['zh', '逢人配（红桃7）当作9。', NINES_BOMB],
-    ['en', 'Both wild cards (7 of hearts) count as K.', KINGS_BOMB],
+    ['en', 'Both wild cards (7 of hearts) count as kings.', KINGS_BOMB],
     ['zh', '两张逢人配（红桃7）都当作K。', KINGS_BOMB],
     ['en', 'The wild card (7 of hearts) plays as itself here.', LEVEL_BOMB],
     ['zh', '逢人配（红桃7）在这里就当它本身。', LEVEL_BOMB],
     ['en', 'The wild card (7 of hearts) plays as itself here.', SELF],
     ['zh', '逢人配（红桃7）在这里就当它本身。', SELF],
     ['en', 'Both wild cards (3 of hearts) play as themselves here.', LEVEL_PAIR],
-    ['zh', '两张逢人配（红桃3）在这里都当它本身。', LEVEL_PAIR],
+    ['zh', '两张逢人配（红桃3）在这里都当它们本身。', LEVEL_PAIR],
     [
       'en',
       'Both wild cards (7 of hearts) count as the Queen of spades and the King of spades.',
@@ -236,7 +236,7 @@ describe('PracticePage', () => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn((query: string) => ({
-        matches: query === '(min-width: 640px)' && wide,
+        matches: query === '(min-width: 720px)' && wide,
         media: query,
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
@@ -257,13 +257,13 @@ describe('PracticePage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('spreads 5-card rows out on wider screens, and still overlaps longer ones', () => {
+  it('spreads rows out on a wide screen, including ones longer than 5', () => {
     screenIsWide(true);
     renderPage([
       question('9', ['S3', 'D4', 'C5', 'H6', 'S7'], ['SK', 'DK', 'CK', 'HK', 'SK', 'DK']),
     ]);
     expect(rowOverlaps('On the table')).toBe('false');
-    expect(rowOverlaps('Your play')).toBe('true');
+    expect(rowOverlaps('Your play')).toBe('false');
     vi.unstubAllGlobals();
   });
 

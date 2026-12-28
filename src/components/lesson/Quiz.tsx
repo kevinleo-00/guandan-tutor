@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { DEFAULT_LEVEL, type Block } from '../../content/types';
-import { useLocale } from '../../i18n';
+import { LocalizedText, useLocale } from '../../i18n';
 import { CardRow } from '../cards';
+import { useRowOverlaps } from '../cards/overlap';
 import { Mascot } from '../mascot/Mascot';
 import { CHECK, CORRECT, INCORRECT, QUIZ_LABEL, TRY_AGAIN } from './strings';
 
@@ -20,6 +21,7 @@ type FocusTarget = 'question' | 'retry' | 'options';
 export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => void }) {
   const { t } = useLocale();
   const id = useId();
+  const overlap = useRowOverlaps(quiz.cards?.length ?? 0, OVERLAP_FROM);
   const [selected, setSelected] = useState<number | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const focusNext = useRef<FocusTarget | null>(null);
@@ -66,14 +68,10 @@ export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => v
             tabIndex={-1}
             className="mb-3 rounded-sm text-lg font-bold"
           >
-            {t(quiz.question)}
+            <LocalizedText text={quiz.question} />
           </legend>
           {quiz.cards && (
-            <CardRow
-              cards={quiz.cards}
-              level={quiz.level ?? DEFAULT_LEVEL}
-              overlap={quiz.cards.length >= OVERLAP_FROM}
-            />
+            <CardRow cards={quiz.cards} level={quiz.level ?? DEFAULT_LEVEL} overlap={overlap} />
           )}
           <div className="flex flex-col gap-1">
             {quiz.options.map((option, i) => {
@@ -98,7 +96,9 @@ export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => v
                     onChange={() => setSelected(i)}
                     className="radio shrink-0 disabled:opacity-100"
                   />
-                  <span>{t(option)}</span>
+                  <span>
+                    <LocalizedText text={option} />
+                  </span>
                 </label>
               );
             })}
@@ -120,7 +120,9 @@ export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => v
             <Mascot mood={result === 'right' ? 'cheer' : 'oops'} size={48} />
             <div className="flex flex-col gap-1">
               <p className="font-bold">{t(result === 'right' ? CORRECT : INCORRECT)}</p>
-              <p>{t(quiz.explanation)}</p>
+              <p>
+                <LocalizedText text={quiz.explanation} />
+              </p>
             </div>
           </div>
         )}

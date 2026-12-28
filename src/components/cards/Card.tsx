@@ -92,7 +92,7 @@ export function Card({
       </span>
       {isWild && (
         <span
-          className={`badge badge-xs badge-accent absolute bottom-1 left-0.5 border-0 font-bold ${locale === 'zh' ? 'px-0.5 text-[0.75rem]' : 'px-px text-[0.625rem] tracking-tight'}`}
+          className={`badge badge-xs badge-accent absolute bottom-[3px] left-[3px] border-0 font-bold ${locale === 'zh' ? 'px-0.5 text-[0.75rem]' : 'px-px text-[0.625rem] tracking-tight'}`}
         >
           {t(WILD_BADGE)}
         </span>

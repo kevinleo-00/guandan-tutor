@@ -58,8 +58,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Previous player',
     zh: '上家',
     definition: {
-      en: 'The player who plays right before you, on your left.',
-      zh: '出牌时在你前面的人，也就是你左手边的人。',
+      en: 'The player who plays right before you: the one on your left, since play goes counterclockwise.',
+      zh: '出牌时紧挨在你前面的人，也就是你左手边的人。',
     },
   },
   {

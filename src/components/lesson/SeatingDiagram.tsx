@@ -1,4 +1,4 @@
-import { useLocale, type Localized } from '../../i18n';
+import { LocalizedText, useLocale, type Localized } from '../../i18n';
 import {
   SEAT_OPPONENT,
   SEAT_PARTNER,
@@ -58,7 +58,11 @@ export function SeatingDiagram({ caption }: { caption?: Localized }) {
           </li>
         ))}
       </ul>
-      {caption && <figcaption className="text-center text-sm">{t(caption)}</figcaption>}
+      {caption && (
+        <figcaption className="text-center text-sm">
+          <LocalizedText text={caption} />
+        </figcaption>
+      )}
     </figure>
   );
 }

@@ -1,14 +1,10 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 // Examples without a `level` are at level 2. Examples that use a level card or a wild card
 // set `level: '7'`, where the hearts 7s are the wild cards.
 export const lesson: Lesson = {
-  id: 'bombs',
-  title: { en: 'Bombs', zh: '炸弹' },
-  summary: {
-    en: 'Bombs beat everything else. Learn which bomb beats which.',
-    zh: '炸弹能压过所有普通牌型。学会炸弹之间谁更大。',
-  },
+  ...requireLessonMeta('bombs'),
   blocks: [
     {
       kind: 'text',
@@ -95,12 +91,6 @@ export const lesson: Lesson = {
     },
     {
       kind: 'cards',
-      cards: ['S9', 'S9', 'H9', 'C9', 'D9', 'D9'],
-      combo: 'bomb',
-      caption: { en: 'Six 9s beat any straight flush.', zh: '六个9比任何同花顺都大。' },
-    },
-    {
-      kind: 'cards',
       cards: ['S8', 'S9', 'H7', 'SJ', 'SQ'],
       level: '7',
       combo: 'straightFlush',
@@ -108,6 +98,12 @@ export const lesson: Lesson = {
         en: 'At level 7 the hearts 7 is wild and stands in for the 10 of spades: a straight flush in spades, 8 to Q.',
         zh: '打7时红桃7是逢人配，当黑桃10用：黑桃8到Q的同花顺。',
       },
+    },
+    {
+      kind: 'cards',
+      cards: ['S9', 'S9', 'H9', 'C9', 'D9', 'D9'],
+      combo: 'bomb',
+      caption: { en: 'Six 9s beat any straight flush.', zh: '六个9比任何同花顺都大。' },
     },
     { kind: 'heading', text: { en: 'Joker bomb', zh: '四大天王' } },
     {

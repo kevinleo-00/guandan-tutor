@@ -1,14 +1,10 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 // Every example is at the default level 2, so 2s are level cards. The hearts 2 is avoided
 // on purpose: at level 2 it would be a wild card and change how the example reads.
 export const lesson: Lesson = {
-  id: 'combinations',
-  title: { en: 'Combinations', zh: '牌型' },
-  summary: {
-    en: 'Singles, pairs, triples, full houses, straights, tubes and plates, and how to beat them.',
-    zh: '单张、对子、三张、三带二、顺子、三连对和钢板，以及怎样管上别人的牌。',
-  },
+  ...requireLessonMeta('combinations'),
   blocks: [
     {
       kind: 'text',

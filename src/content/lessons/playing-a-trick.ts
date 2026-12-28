@@ -1,12 +1,8 @@
 import type { Lesson } from '../types';
+import { requireLessonMeta } from './catalog';
 
 export const lesson: Lesson = {
-  id: 'playing-a-trick',
-  title: { en: 'Playing a trick', zh: '出牌一轮' },
-  summary: {
-    en: 'Lead, follow or pass, and what happens when your partner takes the lead.',
-    zh: '首出、跟牌、不要，以及什么是接风。',
-  },
+  ...requireLessonMeta('playing-a-trick'),
   blocks: [
     {
       kind: 'text',

@@ -5,7 +5,7 @@ import type { Rank } from '../cards';
 import { CardRow } from '../components/cards';
 import { celebrate } from '../components/celebrate';
 import { Mascot } from '../components/mascot/Mascot';
-import { getLesson } from '../content/lessons';
+import { lessonMeta } from '../content/lessons/catalog';
 import type { LessonId } from '../content/types';
 import {
   describeWilds,
@@ -14,6 +14,7 @@ import {
   useMediaQuery,
   type DrillQuestion,
 } from '../features/practice';
+import { useRowOverlaps } from '../components/cards/overlap';
 import {
   ANSWER,
   BOMB_NAME,
@@ -42,10 +43,10 @@ import { comboName, type Combo } from '../rules';
 const CELEBRATE_EVERY = 5;
 
 /**
- * Rows of this many cards or more overlap. Five medium cards side by side need 304px, more than
- * a phone below the sm breakpoint leaves inside the page and box padding, so there rows of 5
- * overlap too; wider screens spread them out like rows of 4. Ten overlapped cards need 308px:
- * with the usual 16px page padding, the box's 8px side padding on phones leaves 312px at 360px.
+ * Phones still overlap from 5 cards. Five medium cards need 304px, and the practice box's
+ * padding on a 360px screen leaves less than that, so a 5-card row would wrap without the
+ * overlap. From the sm breakpoint a 5-card row fits, so only rows of 6 or more overlap, and
+ * from 720px every row fits spread out (10 medium cards need about 614px).
  */
 const OVERLAP_FROM = 6;
 const PHONE_OVERLAP_FROM = 5;
@@ -56,7 +57,7 @@ const defaultGenerate = () => generateQuestion(Math.random);
 
 function LessonLink({ id }: { id: LessonId }) {
   const { t } = useLocale();
-  const lesson = getLesson(id);
+  const lesson = lessonMeta(id);
   return lesson ? (
     <a href={href({ name: 'lesson', id })} className="link font-semibold whitespace-nowrap">
       {t(lesson.title)}
@@ -67,13 +68,14 @@ function LessonLink({ id }: { id: LessonId }) {
 function Hand({ label, combo, level }: { label: string; combo: Combo; level: Rank }) {
   const cards = displayOrder(combo, level);
   const headingId = useId();
-  const overlapFrom = useMediaQuery(SM_UP) ? OVERLAP_FROM : PHONE_OVERLAP_FROM;
+  const phone = !useMediaQuery(SM_UP);
+  const overlap = useRowOverlaps(cards.length, phone ? PHONE_OVERLAP_FROM : OVERLAP_FROM);
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">
       <h2 id={headingId} className="text-sm font-bold">
         {label}
       </h2>
-      <CardRow cards={cards} level={level} overlap={cards.length >= overlapFrom} />
+      <CardRow cards={cards} level={level} overlap={overlap} />
     </section>
   );
 }
