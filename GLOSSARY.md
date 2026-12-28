@@ -23,7 +23,7 @@ A sequence of deals; a team at level A wins it by winning a deal played at A wit
 _Avoid_: game
 
 **Get past A / 过A**:
-Winning a deal played at A with the first-out player's partner not last; it wins the match.
+For a team at level A: winning a deal played at A with the first-out player's partner not last; it wins the match.
 
 **Trick / 一轮**:
 A sequence of plays started by a lead and ended when everyone else passes.
@@ -33,7 +33,7 @@ _Avoid_: round, turn
 The first play of a trick, which can be any combination.
 
 **Follow / 跟牌**:
-Playing after the lead in a trick: the same type and number of cards but stronger, or a bomb that outranks the last play.
+Playing after the lead in a trick: the same type and number of cards but stronger, or a bomb that outranks the last play; you may pass instead.
 
 **Beat / 管上**:
 To play on top of the last play with the same type and number of cards but stronger, or with a bomb that outranks it.

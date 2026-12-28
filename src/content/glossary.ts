@@ -68,8 +68,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Get past A',
     zh: '过A',
     definition: {
-      en: "Winning a deal played at A with the first-out player's partner not last. It wins the match.",
-      zh: '在打A的一局里赢，而且头游的搭档不是末游，就算过A，赢下整场。',
+      en: "For a team at level A: winning a deal played at A with the first-out player's partner not last. It wins the match.",
+      zh: '已经打到A的队，在打A的一局里赢，而且头游的搭档不是末游，就算过A，赢下整场。',
     },
   },
   {
@@ -98,8 +98,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'Follow',
     zh: '跟牌',
     definition: {
-      en: 'Playing after the lead in a trick. You must play the same type with the same number of cards and beat the last play, or play a bomb that outranks it.',
-      zh: '首出之后接着出牌。要出同牌型、同张数而且更大的牌，或者出能压住它的炸弹。',
+      en: 'Playing after the lead in a trick. To follow, you must play the same type with the same number of cards and beat the last play, or play a bomb that outranks it. You may pass instead.',
+      zh: '首出之后接着出牌。跟牌要出同牌型、同张数而且更大的牌，或者出能压住它的炸弹；也可以不要。',
     },
   },
   {
@@ -109,7 +109,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     zh: '管上',
     definition: {
       en: 'To play on top of the last play with the same type and number of cards but stronger, or with a bomb that outranks it.',
-      zh: '用更大的牌压住上家：同牌型、同张数而且更大，或者用能压住它的炸弹。',
+      zh: '用更大的牌压住前面最后一手牌：同牌型、同张数而且更大，或者用能压住它的炸弹。',
     },
   },
   {

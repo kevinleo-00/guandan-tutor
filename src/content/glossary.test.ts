@@ -87,6 +87,15 @@ describe('glossary data', () => {
     expect(byId('lead')?.zh).toBe('首出');
   });
 
+  it('says who can get past A and that a follower may pass', () => {
+    const byId = (id: string) => GLOSSARY.find((entry) => entry.id === id);
+    expect(byId('get-past-a')?.definition.en).toMatch(/^For a team at level A/);
+    expect(byId('get-past-a')?.definition.zh).toMatch(/^已经打到A的队/);
+    expect(byId('follow')?.definition.en).toMatch(/You may pass instead\.$/);
+    expect(byId('follow')?.definition.zh).toMatch(/也可以不要。$/);
+    expect(byId('beat')?.definition.zh).toContain('前面最后一手牌');
+  });
+
   it('names the partner 搭档 and gives 对家 as the other name', () => {
     const partner = GLOSSARY.find((entry) => entry.id === 'partner');
     expect(partner?.zh).toBe('搭档');
