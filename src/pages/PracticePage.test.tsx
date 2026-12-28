@@ -1,0 +1,215 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LanguageSwitch } from '../app/LanguageSwitch';
+import type { CardCode, Rank } from '../cards';
+import { celebrate } from '../components/celebrate';
+import { bestReading, type DrillQuestion } from '../features/practice';
+import { LocaleProvider, type Locale } from '../i18n';
+import { classify, compare } from '../rules';
+import { PracticePage } from './PracticePage';
+
+vi.mock('../components/celebrate', () => ({ celebrate: vi.fn() }));
+
+/** A question built the same way as the generator: one table reading, the play's best reading. */
+function question(level: Rank, table: CardCode[], play: CardCode[]): DrillQuestion {
+  const readings = classify(table, level);
+  expect(readings).toHaveLength(1);
+  const onTable = readings[0]!;
+  const best = bestReading(classify(play, level), onTable);
+  const { beats, reason } = compare(best, onTable);
+  return { level, onTable, play: best, answer: beats, reason };
+}
+
+/** Pair of 9s beats a pair of 5s at level 7. */
+const PAIR_BEATS = question('7', ['S5', 'D5'], ['S9', 'C9']);
+/** A pair of 5s can't beat a triple of 3s. */
+const PAIR_ON_TRIPLE = question('7', ['S3', 'D3', 'C3'], ['S5', 'D5']);
+
+function renderPage(questions: DrillQuestion[], locale: Locale = 'en') {
+  let i = 0;
+  const generate = vi.fn(() => questions[i++ % questions.length]!);
+  render(
+    <LocaleProvider initial={locale}>
+      <LanguageSwitch />
+      <PracticePage generate={generate} />
+    </LocaleProvider>,
+  );
+  return { generate, user: userEvent.setup() };
+}
+
+const score = () => screen.getByTestId('score');
+const liveRegion = () => document.querySelector('[aria-live="polite"]') as HTMLElement;
+
+beforeEach(() => {
+  vi.mocked(celebrate).mockClear();
+});
+
+describe('PracticePage', () => {
+  it('shows the level, both labelled card rows, the question and an empty score', () => {
+    renderPage([PAIR_BEATS]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Practice' })).toBeInTheDocument();
+    expect(screen.getByText('Level: 7')).toHaveClass('badge');
+    const table = screen.getByRole('region', { name: 'On the table' });
+    expect(
+      within(table)
+        .getAllByRole('img')
+        .map((c) => c.getAttribute('aria-label')),
+    ).toEqual(['5 of spades', '5 of diamonds']);
+    const play = screen.getByRole('region', { name: 'Your play' });
+    expect(within(play).getAllByRole('img')).toHaveLength(2);
+    expect(screen.getByRole('group', { name: 'Can it beat it?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Yes' })).toHaveClass('btn');
+    expect(screen.getByRole('button', { name: 'No' })).toHaveClass('btn');
+    expect(score()).toHaveTextContent('0 / 0');
+    expect(liveRegion()).toBeEmptyDOMElement();
+    expect(document.title).toBe('Practice - Guandan Tutor');
+  });
+
+  it('marks the level card and wild card with the question level', () => {
+    renderPage([question('7', ['S5'], ['H7'])]);
+    const play = screen.getByRole('region', { name: 'Your play' });
+    expect(within(play).getByRole('img')).toHaveAccessibleName(
+      '7 of hearts, level card, wild card',
+    );
+  });
+
+  it('links to the combinations and bombs lessons', () => {
+    renderPage([PAIR_BEATS]);
+    expect(screen.getByRole('link', { name: 'Combinations' })).toHaveAttribute(
+      'href',
+      '#/lesson/combinations',
+    );
+    expect(screen.getByRole('link', { name: 'Bombs' })).toHaveAttribute('href', '#/lesson/bombs');
+  });
+
+  it('grades a right answer with both combo names and the reason', async () => {
+    const { user } = renderPage([PAIR_BEATS]);
+    await user.click(screen.getByRole('button', { name: 'Yes' }));
+    const feedback = within(liveRegion());
+    expect(feedback.getByText('Nice! 🎉')).toBeInTheDocument();
+    expect(feedback.getByText('Answer: yes, it beats it.')).toBeInTheDocument();
+    expect(feedback.getByText('On the table: Pair')).toBeInTheDocument();
+    expect(feedback.getByText('Your play: Pair')).toBeInTheDocument();
+    expect(
+      feedback.getByText("Beats it: same type and number of cards, and it's higher."),
+    ).toBeInTheDocument();
+    expect(liveRegion().querySelector('.alert')).toHaveClass('alert-success');
+    expect(score()).toHaveTextContent('1 / 1');
+    expect(screen.getByRole('button', { name: 'Next question' })).toHaveFocus();
+  });
+
+  it('grades a wrong answer with encouragement and the reason', async () => {
+    const { user } = renderPage([PAIR_ON_TRIPLE]);
+    await user.click(screen.getByRole('button', { name: 'Yes' }));
+    const feedback = within(liveRegion());
+    expect(feedback.getByText("Almost - here's why")).toBeInTheDocument();
+    expect(feedback.getByText("Answer: no, it can't beat it.")).toBeInTheDocument();
+    expect(feedback.getByText('On the table: Triple')).toBeInTheDocument();
+    expect(feedback.getByText('Your play: Pair')).toBeInTheDocument();
+    expect(feedback.getByText(/^Can't beat it: you must follow with the same type/)).toBeVisible();
+    expect(liveRegion().querySelector('.alert')).toHaveClass('alert-warning');
+    expect(score()).toHaveTextContent('0 / 1');
+  });
+
+  it('grades right and wrong answers in Chinese', async () => {
+    const { user } = renderPage([PAIR_BEATS, PAIR_ON_TRIPLE], 'zh');
+    expect(screen.getByRole('heading', { level: 1, name: '练习' })).toBeInTheDocument();
+    expect(screen.getByText('本局级牌：7')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '桌上的牌' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '你的出牌' })).toBeInTheDocument();
+    expect(document.title).toBe('练习 - 掼蛋入门');
+
+    await user.click(screen.getByRole('button', { name: '能' }));
+    let feedback = within(liveRegion());
+    expect(feedback.getByText('答对啦！🎉')).toBeInTheDocument();
+    expect(feedback.getByText('桌上：对子')).toBeInTheDocument();
+    expect(feedback.getByText('你的出牌：对子')).toBeInTheDocument();
+    expect(feedback.getByText('能压过：牌型和张数都相同，而且更大。')).toBeInTheDocument();
+    expect(score()).toHaveTextContent('1 / 1');
+
+    await user.click(screen.getByRole('button', { name: '下一题' }));
+    await user.click(screen.getByRole('button', { name: '能' }));
+    feedback = within(liveRegion());
+    expect(feedback.getByText('差一点～看看为什么')).toBeInTheDocument();
+    expect(feedback.getByText('桌上：三张')).toBeInTheDocument();
+    expect(feedback.getByText('答案：压不过。')).toBeInTheDocument();
+    expect(score()).toHaveTextContent('1 / 2');
+  });
+
+  it('words a tie as not stronger', async () => {
+    const { user } = renderPage([question('7', ['S9', 'D9'], ['C9', 'H9'])]);
+    await user.click(screen.getByRole('button', { name: 'No' }));
+    expect(
+      within(liveRegion()).getByText(/^Not stronger: same type, and it isn't higher/),
+    ).toBeInTheDocument();
+    expect(score()).toHaveTextContent('1 / 1');
+  });
+
+  it('names the card count of a bomb and explains a wild card', async () => {
+    const { user } = renderPage([
+      question('7', ['S5', 'D5', 'C5', 'H5'], ['S9', 'D9', 'C9', 'H7', 'D9']),
+    ]);
+    await user.click(screen.getByRole('button', { name: 'Yes' }));
+    const feedback = within(liveRegion());
+    expect(feedback.getByText('On the table: Bomb (4 cards)')).toBeInTheDocument();
+    expect(feedback.getByText('Your play: Bomb (5 cards)')).toBeInTheDocument();
+    expect(feedback.getByText("Beats it: it's a bigger bomb.")).toBeInTheDocument();
+    expect(
+      feedback.getByText('The wild card counts as whichever card helps your play the most.'),
+    ).toBeInTheDocument();
+  });
+
+  it('moves on to a new question and keeps the score', async () => {
+    const { user, generate } = renderPage([PAIR_BEATS, PAIR_ON_TRIPLE]);
+    await user.click(screen.getByRole('button', { name: 'Yes' }));
+    await user.click(screen.getByRole('button', { name: 'Next question' }));
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect(liveRegion()).toBeEmptyDOMElement();
+    expect(
+      within(screen.getByRole('region', { name: 'On the table' })).getAllByRole('img'),
+    ).toHaveLength(3);
+    expect(screen.getByRole('button', { name: 'Yes' })).toHaveFocus();
+    expect(score()).toHaveTextContent('1 / 1');
+  });
+
+  it('can be answered with the keyboard alone', async () => {
+    const { user } = renderPage([PAIR_ON_TRIPLE, PAIR_BEATS]);
+    screen.getByRole('button', { name: 'Yes' }).focus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'No' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(score()).toHaveTextContent('1 / 1');
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Yes' })).toHaveFocus();
+    await user.keyboard(' ');
+    expect(score()).toHaveTextContent('2 / 2');
+  });
+
+  it('keeps the question and the score when the language changes', async () => {
+    const { user, generate } = renderPage([PAIR_BEATS, PAIR_ON_TRIPLE]);
+    await user.click(screen.getByRole('button', { name: 'Yes' }));
+    await user.click(screen.getByRole('button', { name: '中文' }));
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(score()).toHaveTextContent('1 / 1');
+    expect(within(liveRegion()).getByText('答对啦！🎉')).toBeInTheDocument();
+    expect(within(liveRegion()).getByText('桌上：对子')).toBeInTheDocument();
+  });
+
+  it('celebrates every 5 right answers in a row, and a wrong answer resets the streak', async () => {
+    const { user } = renderPage([PAIR_BEATS]);
+    const answer = async (name: string) => {
+      await user.click(screen.getByRole('button', { name }));
+      await user.click(screen.getByRole('button', { name: 'Next question' }));
+    };
+    for (let i = 0; i < 4; i++) await answer('Yes');
+    expect(celebrate).not.toHaveBeenCalled();
+    await answer('No');
+    for (let i = 0; i < 4; i++) await answer('Yes');
+    expect(celebrate).not.toHaveBeenCalled();
+    expect(screen.getByText('In a row: 4')).toBeInTheDocument();
+    await answer('Yes');
+    expect(celebrate).toHaveBeenCalledTimes(1);
+    expect(score()).toHaveTextContent('9 / 10');
+  });
+});
