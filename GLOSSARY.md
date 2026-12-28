@@ -11,20 +11,32 @@ A 4-player, 2-team climbing card game played with two decks and four jokers.
 Two partners sitting opposite each other.
 _Avoid_: side, pair (pair is a combination)
 
+**Partner / 搭档 (对家)**:
+The other player on your team, sitting opposite you.
+
 **Deal / 一局 (一副牌)**:
 One round from dealing 27 cards each until finishing order is settled.
 _Avoid_: game, hand, round
 
 **Match / 整场**:
-A sequence of deals that ends when a team wins at level A.
+A sequence of deals; a team at level A wins it by winning a deal played at A with the first-out player's partner not last.
 _Avoid_: game
+
+**Get past A / 过A**:
+For a team at level A: winning a deal played at A with the first-out player's partner not last; it wins the match.
 
 **Trick / 一轮**:
 A sequence of plays started by a lead and ended when everyone else passes.
 _Avoid_: round, turn
 
-**Lead / 出牌 (首出)**:
+**Lead / 首出**:
 The first play of a trick, which can be any combination.
+
+**Follow / 跟牌**:
+Playing after the lead in a trick: the same type and number of cards but stronger, or a bomb that outranks the last play; you may pass instead.
+
+**Beat / 管上**:
+To play on top of the last play with the same type and number of cards but stronger, or with a bomb that outranks it.
 
 **Pass / 不要 (过)**:
 Declining to play on your turn within a trick.
@@ -42,9 +54,9 @@ _Avoid_: score, rank (rank is a card's face value)
 Any card whose rank equals the current deal's level; ranks just below the jokers.
 _Avoid_: trump
 
-**Wild card / 逢人配 (红心级牌)**:
+**Wild card / 逢人配 (红桃级牌)**:
 A hearts level card, which can stand in for any card except a joker.
-_Avoid_: joker (jokers are separate cards), magic card
+_Avoid_: joker (jokers are separate cards), magic card; 红心级牌 (we call hearts 红桃)
 
 **Rank / 点数**:
 A card's face value (2 to A), independent of suit.
@@ -88,16 +100,22 @@ All four jokers; the strongest play in the game.
 The order in which players empty their hands in a deal.
 
 **Tribute / 进贡**:
-At the start of a deal, the previous loser gives their strongest card to the previous first-out player.
+From the second deal on, the previous deal's last player gives their strongest card (never a wild card) to the previous first-out player.
 
-**Double tribute / 双下**:
-Both players of a team finished third and last, so both pay tribute.
+**Single tribute / 单贡**:
+One player pays tribute: the last player gives one card to the first-out player.
+
+**Tribute card / 贡牌**:
+The card given as tribute; its receiver gives a return tribute.
+
+**Double tribute / 双下 (双贡)**:
+Both players of a team finished third and last, so both pay tribute; the stronger card goes to first out, the other to second out.
 
 **Return tribute / 还贡**:
 The card (10 or lower) a tribute receiver gives back.
 
 **Resisting tribute / 抗贡**:
-Skipping tribute because the paying side holds both big jokers.
+No tribute when the payer holds both big jokers (in a double tribute, the two payers between them); the previous first-out player leads.
 
 ## App
 
