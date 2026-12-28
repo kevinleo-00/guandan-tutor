@@ -1,13 +1,18 @@
 import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { href } from '../app/router';
 import { useDocumentTitle } from '../app/useDocumentTitle';
-import { cardName, parseCard, type CardCode, type Rank } from '../cards';
+import type { Rank } from '../cards';
 import { CardRow } from '../components/cards';
 import { celebrate } from '../components/celebrate';
 import { Mascot } from '../components/mascot/Mascot';
 import { getLesson } from '../content/lessons';
 import type { LessonId } from '../content/types';
-import { displayOrder, generateQuestion, type DrillQuestion } from '../features/practice';
+import {
+  describeWilds,
+  displayOrder,
+  generateQuestion,
+  type DrillQuestion,
+} from '../features/practice';
 import {
   ANSWER,
   BOMB_NAME,
@@ -25,7 +30,6 @@ import {
   STREAK,
   TABLE_COMBO,
   TITLE,
-  WILD_AS,
   WRONG,
   YES,
   YOUR_PLAY,
@@ -172,11 +176,8 @@ export function PracticePage({
     combo.type === 'bomb'
       ? t(BOMB_NAME)(t(comboName.bomb), combo.length)
       : t(comboName[combo.type]);
-  const cardLabel = (code: CardCode) => t(cardName(parseCard(code)));
-  const wildLine =
-    question.wildAs.length > 0
-      ? t(WILD_AS)(cardLabel(`H${question.level}`), question.wildAs.map(cardLabel))
-      : undefined;
+  const wilds = describeWilds(question);
+  const wildLine = wilds && t(wilds);
   const review = t(REVIEW);
 
   return (

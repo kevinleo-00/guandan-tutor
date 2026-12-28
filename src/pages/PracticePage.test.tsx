@@ -162,12 +162,38 @@ describe('PracticePage', () => {
     expect(feedback.getByText('On the table: Bomb (4 cards)')).toBeInTheDocument();
     expect(feedback.getByText('Your play: Bomb (5 cards)')).toBeInTheDocument();
     expect(feedback.getByText("Beats it: it's a bigger bomb.")).toBeInTheDocument();
+    // In a bomb of one rank only the rank matters: a third copy of a card can't exist.
+    expect(feedback.getByText('The wild card 7♥ counts as a 9.')).toBeInTheDocument();
+  });
+
+  const NINES_BOMB = question('7', ['S5', 'D5', 'C5', 'H5'], ['S9', 'D9', 'C9', 'H7', 'D9']);
+  const KINGS_BOMB = question('7', ['S5', 'D5', 'C5', 'H5'], ['SK', 'DK', 'CK', 'H7', 'HK', 'H7']);
+  /** Hearts 5 to 9 at level 7: the wild card completes the straight flush as itself. */
+  const SELF = question('7', ['S3', 'D3'], ['H5', 'H6', 'H7', 'H8', 'H9']);
+
+  it.each<[Locale, string, DrillQuestion]>([
+    ['en', 'The wild card 7♥ counts as a 9.', NINES_BOMB],
+    ['zh', '逢人配♥7当作9。', NINES_BOMB],
+    ['en', 'The wild cards 7♥ 7♥ count as Ks.', KINGS_BOMB],
+    ['zh', '两张逢人配都当作K。', KINGS_BOMB],
+    ['en', 'The wild card 7♥ plays as itself here.', SELF],
+    ['zh', '逢人配♥7在这里就当它本身。', SELF],
+  ])('in %s says "%s"', async (locale, line, q) => {
+    expect(SELF.play.type).toBe('straightFlush');
+    const { user } = renderPage([q], locale);
+    await user.click(screen.getByRole('button', { name: locale === 'en' ? 'Yes' : '能' }));
+    expect(within(liveRegion()).getByText(line)).toBeInTheDocument();
+  });
+
+  it('names the exact card a wild card stands for in a straight flush', async () => {
+    const { user } = renderPage([question('7', ['S3', 'D3'], ['S3', 'S4', 'S5', 'S6', 'H7'])]);
+    await user.click(screen.getByRole('button', { name: 'Yes' }));
     expect(
-      feedback.getByText('The wild card (7 of hearts) counts as the 9 of spades.'),
+      within(liveRegion()).getByText('The wild card (7 of hearts) counts as the 7 of spades.'),
     ).toBeInTheDocument();
   });
 
-  it('names what two wild cards stand for, in Chinese too', async () => {
+  it('names what two wild cards stand for outside bombs, in Chinese too', async () => {
     const { user } = renderPage([question('3', ['S9', 'D9'], ['H3', 'H3'])], 'zh');
     await user.click(screen.getByRole('button', { name: '能' }));
     expect(

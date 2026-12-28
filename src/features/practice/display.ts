@@ -1,5 +1,50 @@
-import { parseCard, RANKS, type CardCode, type Rank, type Suit } from '../../cards';
+import { cardName, parseCard, RANKS, type CardCode, type Rank, type Suit } from '../../cards';
+import type { Localized } from '../../i18n';
 import { cardStrength, isWild, type Combo } from '../../rules';
+import type { DrillQuestion } from './generate';
+import { WILD_AS, WILD_RANK, WILD_SELF } from './strings';
+
+const SUIT_SYMBOL: Record<Suit, string> = { S: '♠', H: '♥', C: '♣', D: '♦' };
+
+/** A short card label: "7♥" / "♥7". Jokers use their full name. */
+export function shortName(code: CardCode): Localized {
+  const card = parseCard(code);
+  if (card.kind === 'joker') return cardName(card);
+  const symbol = SUIT_SYMBOL[card.suit];
+  return { en: `${card.rank}${symbol}`, zh: `${symbol}${card.rank}` };
+}
+
+const both = (f: (locale: 'en' | 'zh') => string): Localized => ({ en: f('en'), zh: f('zh') });
+
+/**
+ * The feedback line about the play's wild cards, or undefined without any:
+ * - in a bomb of one rank, only the rank they add (a third copy of a card can't exist);
+ * - a lone wild card standing for itself (the hearts level card in a hearts straight flush);
+ * - otherwise the exact card each one stands for, as the suit can matter (straight flushes).
+ */
+export function describeWilds(q: DrillQuestion): Localized | undefined {
+  if (q.wildAs.length === 0) return undefined;
+  const wild: CardCode = `H${q.level}`;
+  const first = parseCard(q.wildAs[0]!);
+  if (q.play.type === 'bomb' && first.kind === 'suited') {
+    return both((l) =>
+      WILD_RANK[l](
+        q.wildAs.map(() => shortName(wild)[l]),
+        first.rank,
+      ),
+    );
+  }
+  if (q.wildAs.length === 1 && q.wildAs[0] === wild) {
+    return both((l) => WILD_SELF[l](shortName(wild)[l]));
+  }
+  const name = (code: CardCode, l: 'en' | 'zh') => cardName(parseCard(code))[l];
+  return both((l) =>
+    WILD_AS[l](
+      name(wild, l),
+      q.wildAs.map((c) => name(c, l)),
+    ),
+  );
+}
 
 const SUIT_ORDER: readonly Suit[] = ['S', 'H', 'C', 'D'];
 const SEQUENCES = new Set<Combo['type']>(['straight', 'tube', 'plate', 'straightFlush']);

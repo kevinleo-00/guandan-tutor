@@ -98,4 +98,18 @@ export const WILD_AS: Localized<(wild: string, as: readonly string[]) => string>
       ? `逢人配（${wild}）当作${as[0]}。`
       : `两张逢人配（${wild}）当作${as.join('和')}。`,
 };
+/** A bomb of one rank: only the rank matters, as a third copy of a card can't exist. */
+export const WILD_RANK: Localized<(wilds: readonly string[], rank: string) => string> = {
+  en: (wilds, rank) =>
+    wilds.length === 1
+      ? `The wild card ${wilds[0]} counts as ${rank === 'A' || rank === '8' ? 'an' : 'a'} ${rank}.`
+      : `The wild cards ${wilds.join(' ')} count as ${rank}s.`,
+  zh: (wilds, rank) =>
+    wilds.length === 1 ? `逢人配${wilds[0]}当作${rank}。` : `两张逢人配都当作${rank}。`,
+};
+/** The hearts level card standing for itself, for example in a hearts straight flush. */
+export const WILD_SELF: Localized<(wild: string) => string> = {
+  en: (wild) => `The wild card ${wild} plays as itself here.`,
+  zh: (wild) => `逢人配${wild}在这里就当它本身。`,
+};
 export const NEXT: Localized = { en: 'Next question', zh: '下一题' };

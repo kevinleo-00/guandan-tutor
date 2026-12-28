@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { CardCode, Rank } from '../../cards';
 import { classify } from '../../rules';
 import { bestReading } from './generate';
-import { displayOrder } from './display';
+import { describeWilds, displayOrder, shortName } from './display';
+import { generateQuestion } from './generate';
 
 /** The cards of the strongest reading, in display order. */
 function shown(cards: CardCode[], level: Rank): CardCode[] {
@@ -32,5 +33,28 @@ describe('displayOrder', () => {
   it('keeps wild cards last', () => {
     expect(shown(['H7', 'S9', 'D9', 'C9'], '7')).toEqual(['S9', 'C9', 'D9', 'H7']);
     expect(shown(['H7', 'S4', 'H7', 'S3', 'S5'], '7')).toEqual(['S3', 'S4', 'S5', 'H7', 'H7']);
+  });
+});
+
+describe('shortName', () => {
+  it('writes the rank and suit symbol, suit first in Chinese', () => {
+    expect(shortName('H7')).toEqual({ en: '7♥', zh: '♥7' });
+    expect(shortName('S10')).toEqual({ en: '10♠', zh: '♠10' });
+  });
+});
+
+describe('describeWilds', () => {
+  it('describes every generated play with wild cards, and names only the rank in bombs', () => {
+    let seed = 0;
+    const rng = () => (seed = (seed * 16807 + 11) % 2147483647) / 2147483647;
+    for (let i = 0; i < 1000; i++) {
+      const q = generateQuestion(rng);
+      const line = describeWilds(q);
+      expect(line === undefined).toBe(q.wildAs.length === 0);
+      if (line && q.play.type === 'bomb') {
+        expect(line.en).toMatch(/^The wild cards? .+ counts? as (an? )?[0-9JQKA]+s?\.$/);
+        expect(line.en).not.toMatch(/ of (spades|hearts|clubs|diamonds)/);
+      }
+    }
   });
 });
