@@ -3,19 +3,12 @@ import { href } from '../app/router';
 import { useDocumentTitle } from '../app/useDocumentTitle';
 import { Mascot } from '../components/mascot/Mascot';
 import { LESSONS } from '../content/lessons';
-import { useLocale, type Localized } from '../i18n';
-
-const TITLE: Localized = { en: 'Learn Guandan from zero', zh: '从零学掼蛋' };
-const PITCH: Localized = {
-  en: 'Guandan is the team card game all of China loves, and these short, friendly lessons teach it to you from zero.',
-  zh: '掼蛋是风靡全国的组队扑克游戏，跟着这几节轻松的小课，从零开始就能学会！',
-};
-const START: Localized = { en: 'Start learning', zh: '开始学习' };
-const LESSONS_HEADING: Localized = { en: 'Lessons', zh: '课程目录' };
+import { useLocale } from '../i18n';
+import { HOME_PITCH, HOME_TITLE, LESSONS_HEADING, START } from './strings';
 
 export function HomePage() {
   const { t } = useLocale();
-  useDocumentTitle(TITLE);
+  useDocumentTitle(HOME_TITLE);
   const first = LESSONS[0];
   return (
     <main className="mx-auto w-full max-w-content p-4">
@@ -24,7 +17,7 @@ export function HomePage() {
           <Mascot mood="happy" size={112} />
           <div className="flex flex-col items-center gap-3 sm:items-start">
             <h1 className="text-3xl font-bold">{t(APP_NAME)}</h1>
-            <p className="text-lg">{t(PITCH)}</p>
+            <p className="text-lg">{t(HOME_PITCH)}</p>
             {first && (
               <a href={href({ name: 'lesson', id: first.id })} className="btn btn-primary btn-lg">
                 {t(START)}

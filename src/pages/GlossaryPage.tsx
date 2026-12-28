@@ -1,13 +1,8 @@
 import { useDocumentTitle } from '../app/useDocumentTitle';
 import { GLOSSARY, GLOSSARY_GROUPS } from '../content/glossary';
 import type { GlossaryEntry } from '../content/types';
-import { useLocale, type Locale, type Localized } from '../i18n';
-
-const HEADING: Localized = { en: 'Glossary', zh: '术语表' };
-const INTRO: Localized = {
-  en: 'Every Guandan word you will hear at the table, with its Chinese name and a short meaning.',
-  zh: '牌桌上常听到的掼蛋术语都在这里，每个词都附上英文名和简短解释。',
-};
+import { useLocale, type Locale } from '../i18n';
+import { GLOSSARY_HEADING, GLOSSARY_INTRO } from './strings';
 
 /** `lang` values for names shown in the other language, so screen readers switch voice. */
 const HTML_LANG: Record<Locale, string> = { en: 'en', zh: 'zh-CN' };
@@ -45,11 +40,11 @@ function TermName({ entry, locale }: { entry: GlossaryEntry; locale: Locale }) {
 
 export function GlossaryPage() {
   const { locale, t } = useLocale();
-  useDocumentTitle(HEADING);
+  useDocumentTitle(GLOSSARY_HEADING);
   return (
     <main className="mx-auto w-full max-w-content p-4">
-      <h1 className="text-2xl font-bold">{t(HEADING)}</h1>
-      <p className="mt-2">{t(INTRO)}</p>
+      <h1 className="text-2xl font-bold">{t(GLOSSARY_HEADING)}</h1>
+      <p className="mt-2">{t(GLOSSARY_INTRO)}</p>
       {GLOSSARY_GROUPS.map(({ group, title }) => {
         const headingId = `glossary-${group}`;
         return (

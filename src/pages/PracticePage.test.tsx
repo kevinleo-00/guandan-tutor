@@ -181,14 +181,14 @@ describe('PracticePage', () => {
   it.each<[Locale, string, DrillQuestion]>([
     ['en', 'The wild card (7 of hearts) counts as a 9.', NINES_BOMB],
     ['zh', '逢人配（红桃7）当作9。', NINES_BOMB],
-    ['en', 'Both wild cards (7 of hearts) count as K.', KINGS_BOMB],
+    ['en', 'Both wild cards (7 of hearts) count as kings.', KINGS_BOMB],
     ['zh', '两张逢人配（红桃7）都当作K。', KINGS_BOMB],
     ['en', 'The wild card (7 of hearts) plays as itself here.', LEVEL_BOMB],
     ['zh', '逢人配（红桃7）在这里就当它本身。', LEVEL_BOMB],
     ['en', 'The wild card (7 of hearts) plays as itself here.', SELF],
     ['zh', '逢人配（红桃7）在这里就当它本身。', SELF],
     ['en', 'Both wild cards (3 of hearts) play as themselves here.', LEVEL_PAIR],
-    ['zh', '两张逢人配（红桃3）在这里都当它本身。', LEVEL_PAIR],
+    ['zh', '两张逢人配（红桃3）在这里都当它们本身。', LEVEL_PAIR],
     [
       'en',
       'Both wild cards (7 of hearts) count as the Queen of spades and the King of spades.',
