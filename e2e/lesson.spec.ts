@@ -63,6 +63,22 @@ for (const viewport of VIEWPORTS) {
       await expect(quiz.getByRole('status')).toContainText('Nice!');
     });
 
+    test('after a right answer by keyboard, focus shows on the question', async ({ page }) => {
+      await page.goto('./#/lesson/table-and-teams');
+      const quiz = page.locator('form').first();
+      await quiz.getByRole('radio', { name: 'Opposite you' }).focus();
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      const question = quiz.getByText('Where does your partner sit?');
+      await expect(question).toBeFocused();
+      // String expression: the e2e tsconfig has no DOM types.
+      const outline = await page.evaluate<string>(
+        'getComputedStyle(document.activeElement).outlineStyle',
+      );
+      expect(outline).not.toBe('none');
+    });
+
     test('the seating diagram puts partners opposite each other', async ({ page }) => {
       await page.goto('./#/lesson/table-and-teams');
       const table = page.getByRole('figure', { name: 'Seating at the table' });
@@ -151,6 +167,29 @@ test.describe('completing a lesson on a phone', () => {
     });
   });
 });
+
+for (const viewport of VIEWPORTS) {
+  test.describe(`completing a lesson on a ${viewport.width}px ${viewport.name}`, () => {
+    test.use({ viewport: { width: viewport.width, height: viewport.height }, locale: 'en-US' });
+
+    test('the toast sits below the header and leaves its controls clickable', async ({ page }) => {
+      await completeLessonOne(page);
+      const toast = page.getByText('Lesson complete!').locator('..');
+      await expect(toast).toBeVisible();
+      const header = (await page.getByRole('banner').boundingBox())!;
+      const box = (await toast.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
+
+      // Short timeouts: the toast is up for 5 seconds, and a covered control fails the click.
+      await page.getByRole('button', { name: '中文' }).click({ timeout: 1500 });
+      await expect(page.getByText('本课完成！')).toBeVisible();
+      await page.getByRole('button', { name: 'English' }).click({ timeout: 1500 });
+      const nav = page.getByRole('navigation', { name: 'Main' });
+      await nav.getByRole('link', { name: 'Glossary' }).click({ timeout: 1500 });
+      await expect(page).toHaveURL(/#\/glossary$/);
+    });
+  });
+}
 
 test('the last lesson leads on to Practice', async ({ page }) => {
   await page.goto('./#/lesson/winning-the-match');

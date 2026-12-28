@@ -99,7 +99,11 @@ function LessonView({ lesson }: { lesson: Lesson }) {
         </ul>
       </nav>
 
-      <div role="status" aria-live="polite" className="toast toast-top toast-center z-20">
+      <div
+        role="status"
+        aria-live="polite"
+        className="toast toast-top toast-center pointer-events-none top-[calc(var(--header-height)+0.5rem)] z-20"
+      >
         {complete && !toastDone && (
           // Lavender, so it stands out from the green feedback of the quiz it may cover.
           <div className="alert border-0 bg-accent font-bold text-accent-content shadow-lg">

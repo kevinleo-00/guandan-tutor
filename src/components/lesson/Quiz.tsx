@@ -64,7 +64,7 @@ export function Quiz({ quiz, onCorrect }: { quiz: QuizBlock; onCorrect?: () => v
             ref={question}
             id={`${id}-q`}
             tabIndex={-1}
-            className="mb-3 text-lg font-bold outline-none"
+            className="mb-3 rounded-sm text-lg font-bold"
           >
             {t(quiz.question)}
           </legend>
